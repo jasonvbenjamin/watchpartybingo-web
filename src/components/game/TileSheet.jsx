@@ -4,6 +4,7 @@
 
 import { Sheet } from '../Sheet'
 import TropeIcon from '../TropeIcon'
+import { snapLabel } from '../../lib/device'
 
 export default function TileSheet({ trope, styleId, marked, tapCount = 0, onClose, onDab, onSnap }) {
   // A snap pays 2 for the photo, plus 1 for the square only if it's new.
@@ -20,7 +21,7 @@ export default function TileSheet({ trope, styleId, marked, tapCount = 0, onClos
         <span>{marked ? '✓ Dab again' : 'Dab it'}</span><span className="pts">+1</span>
       </button>
       <button className="action action-snap" onClick={onSnap}>
-        <span>📸 Snap it</span><span className="pts">+{snapPts}</span>
+        <span>📸 {snapLabel()}</span><span className="pts">+{snapPts}</span>
       </button>
     </Sheet>
   )

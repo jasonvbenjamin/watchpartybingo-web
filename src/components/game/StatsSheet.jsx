@@ -1,6 +1,7 @@
 // My Stats + My Snaps + the live-activity toggle.
 import { Sheet } from '../Sheet'
 import { FREE_INDEX } from '../../lib/bingo'
+import { canSnapWithCamera } from '../../lib/device'
 
 export default function StatsSheet({ pts, away, marked, me, snaps = [], liveOn, onToggleLive, onClose }) {
   const contentMarked = [...marked].filter((x) => x !== FREE_INDEX).length
@@ -23,7 +24,7 @@ export default function StatsSheet({ pts, away, marked, me, snaps = [], liveOn, 
       </button>
       <div className="snaps-head">📸 My Snaps ({snaps.length})</div>
       {snaps.length === 0
-        ? <div className="snaps-empty">No snaps yet. Tap a square, then Snap it for +3.</div>
+        ? <div className="snaps-empty">No snaps yet. {canSnapWithCamera() ? 'Tap a square, then Snap it for +3.' : 'Tap a square, then Add a photo for +3.'}</div>
         : <div className="snaps-grid">
             {snaps.map((s) => (
               <div className="snap-thumb" key={s.id}>
