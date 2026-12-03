@@ -1088,7 +1088,7 @@ function Landing({ onJoin }) {
         <header className="lp-hero">
           <div className="lp-onair"><span className="live-tag">LIVE</span></div>
           <h1 className="lp-wordmark">Watch Party Bingo</h1>
-          <p className="lp-tag">Live bingo for your watch parties — spot the tropes as they happen, snap the moments, and race your friends to a bingo.</p>
+          <p className="lp-tag">Live bingo for your watch parties. Spot the tropes as they happen, snap the moments, and race your friends to a bingo.</p>
         </header>
 
         <section className="lp-card">
@@ -1105,10 +1105,10 @@ function Landing({ onJoin }) {
           <h2 className="display">How it works</h2>
           <div className="how-grid">
             {[
-              ['🎬', 'Pick a theme', 'NBA, reality TV, holiday movies & more.'],
-              ['🔗', 'Share a link', 'Friends tap and play — no app required.'],
+              ['🎬', 'Pick a theme', 'Live sports, reality TV, holiday movies & more.'],
+              ['🔗', 'Share a link', 'Friends tap and play. No app required.'],
               ['📸', 'Spot & snap', 'Dab a trope for a point, snap a photo for three.'],
-              ['🏆', 'Race to bingo', 'Live leaderboard — first to the pattern wins.'],
+              ['🏆', 'Race to bingo', 'Live leaderboard. First to the pattern wins.'],
             ].map(([e, t, d]) => (
               <div className="how-cell" key={t}>
                 <div className="how-ic">{e}</div>
@@ -1140,7 +1140,7 @@ function BetaSignup() {
   return (
     <section className="lp-card lp-beta">
       <div className="lp-card-title">Want to host your own?</div>
-      <p className="dim" style={{ margin: '4px 0 14px' }}>The iOS app — pick a theme, create a game, AI-made cards — is in beta. Get notified when it lands.</p>
+      <p className="dim" style={{ margin: '4px 0 14px' }}>The iPhone app lets you host, pick a theme and make AI cards. Get notified when it lands.</p>
       {done
         ? <div className="lp-done">🎉 You're on the list — we'll be in touch.</div>
         : <form onSubmit={submit}>
