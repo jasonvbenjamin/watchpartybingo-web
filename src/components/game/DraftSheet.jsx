@@ -4,8 +4,9 @@
 
 import { Sheet } from '../Sheet'
 import { FREE_INDEX } from '../../lib/bingo'
+import TropeIcon from '../TropeIcon'
 
-export default function DraftSheet({ tropes, card = [], want, avoid, canDraft, wantCap, avoidCap, onToggle, onClose }) {
+export default function DraftSheet({ tropes, styleId, card = [], want, avoid, canDraft, wantCap, avoidCap, onToggle, onClose }) {
   return (
     <Sheet onClose={onClose} className="draft-sheet" title={canDraft ? 'Make it yours' : 'Card sealed'}>
       {canDraft ? (
@@ -17,14 +18,14 @@ export default function DraftSheet({ tropes, card = [], want, avoid, canDraft, w
             <div className="draft-preview" aria-label="Your current card">
               {card.map((tIdx, i) => (
                 <div key={i} className={`draft-preview__cell${i === FREE_INDEX ? ' free' : ''}${want.includes(tIdx) ? ' want' : ''}`}>
-                  {i === FREE_INDEX ? '★' : (tropes[tIdx]?.emoji || '·')}
+                  {i === FREE_INDEX ? '★' : tropes[tIdx] ? <span className="draft-icon" aria-hidden="true"><TropeIcon trope={tropes[tIdx]} styleId={styleId} /></span> : '·'}
                 </div>
               ))}
             </div>
           )}
-          <DraftGroup title="Include" sub="Always on your card" list={want} cap={wantCap} kind="want" tropes={tropes} onToggle={onToggle} />
+          <DraftGroup title="Include" sub="Always on your card" list={want} cap={wantCap} kind="want" tropes={tropes} styleId={styleId} onToggle={onToggle} />
           {avoidCap > 0 && (
-            <DraftGroup title="Avoid" sub="Kept off your card" list={avoid} cap={avoidCap} kind="avoid" tropes={tropes} onToggle={onToggle} />
+            <DraftGroup title="Avoid" sub="Kept off your card" list={avoid} cap={avoidCap} kind="avoid" tropes={tropes} styleId={styleId} onToggle={onToggle} />
           )}
           <button className="btn btn-brand" style={{ marginTop: 18 }} onClick={onClose}>Looks good</button>
         </>
@@ -39,7 +40,7 @@ export default function DraftSheet({ tropes, card = [], want, avoid, canDraft, w
   )
 }
 
-function DraftGroup({ title, sub, list, cap, kind, tropes, onToggle }) {
+function DraftGroup({ title, sub, list, cap, kind, tropes, styleId, onToggle }) {
   return (
     <div className="draft-group">
       <div className="draft-group__head">
@@ -55,7 +56,7 @@ function DraftGroup({ title, sub, list, cap, kind, tropes, onToggle }) {
             className={`draft-chip${list.includes(i) ? ` on-${kind}` : ''}`}
             disabled={!list.includes(i) && list.length >= cap}
             onClick={() => onToggle(i, kind)}>
-            {t.emoji} {t.text}
+            <span className="draft-icon" aria-hidden="true"><TropeIcon trope={t} styleId={styleId} /></span>{t.text}
           </button>
         ))}
       </div>

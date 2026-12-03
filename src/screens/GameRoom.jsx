@@ -88,7 +88,7 @@ export default function GameRoom({ s }) {
           onDab={() => s.interact(s.sheet, 'dab')} onSnap={() => s.startSnap(s.sheet)} />
       )}
       {s.draftOpen && (
-        <DraftSheet tropes={tropes} card={card} want={s.draftWant} avoid={s.draftAvoid} canDraft={s.canDraft}
+        <DraftSheet tropes={tropes} styleId={theme.styleId} card={card} want={s.draftWant} avoid={s.draftAvoid} canDraft={s.canDraft}
           wantCap={s.wantCap} avoidCap={s.avoidCap} onToggle={s.toggleDraft} onClose={() => s.setDraftOpen(false)} />
       )}
       {s.statsOpen && (

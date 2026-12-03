@@ -3,8 +3,9 @@
 // click it, to read what the trope means.
 
 import { useRef } from 'react'
+import TropeIcon from '../TropeIcon'
 
-export default function DraftSection({ tropes, want, avoid, wantCap, avoidCap, onToggleWant, onToggleAvoid, onInfo }) {
+export default function DraftSection({ tropes, styleId, want, avoid, wantCap, avoidCap, onToggleWant, onToggleAvoid, onInfo }) {
   return (
     <section className="setup-section">
       <div>
@@ -14,17 +15,17 @@ export default function DraftSection({ tropes, want, avoid, wantCap, avoidCap, o
           {onInfo ? ' Touch and hold any trope to see what it means.' : ''}
         </p>
       </div>
-      <ChipGroup title="Include" sub="Always on your card" kind="want" tropes={tropes} selection={want} cap={wantCap}
+      <ChipGroup title="Include" sub="Always on your card" kind="want" tropes={tropes} styleId={styleId} selection={want} cap={wantCap}
         onToggle={onToggleWant} onInfo={onInfo} />
       {avoidCap > 0 && (
-        <ChipGroup title="Avoid" sub="Kept off your card" kind="avoid" tropes={tropes} selection={avoid} cap={avoidCap}
+        <ChipGroup title="Avoid" sub="Kept off your card" kind="avoid" tropes={tropes} styleId={styleId} selection={avoid} cap={avoidCap}
           onToggle={onToggleAvoid} onInfo={onInfo} />
       )}
     </section>
   )
 }
 
-function ChipGroup({ title, sub, kind, tropes, selection, cap, onToggle, onInfo }) {
+function ChipGroup({ title, sub, kind, tropes, styleId, selection, cap, onToggle, onInfo }) {
   const count = selection.size
   return (
     <div className="draft2">
@@ -34,7 +35,7 @@ function ChipGroup({ title, sub, kind, tropes, selection, cap, onToggle, onInfo 
       </div>
       <div className="draft2__chips">
         {tropes.map((t, i) => (
-          <DraftChip key={i} trope={t} on={selection.has(i)} kind={kind} disabled={!selection.has(i) && count >= cap}
+          <DraftChip key={i} trope={t} styleId={styleId} on={selection.has(i)} kind={kind} disabled={!selection.has(i) && count >= cap}
             onToggle={() => onToggle(i)} onInfo={onInfo ? () => onInfo(i) : null} />
         ))}
       </div>
@@ -42,7 +43,7 @@ function ChipGroup({ title, sub, kind, tropes, selection, cap, onToggle, onInfo 
   )
 }
 
-function DraftChip({ trope, on, kind, disabled, onToggle, onInfo }) {
+function DraftChip({ trope, styleId, on, kind, disabled, onToggle, onInfo }) {
   const timer = useRef(null)
   const held = useRef(false)
   const start = () => {
@@ -61,7 +62,7 @@ function DraftChip({ trope, on, kind, disabled, onToggle, onInfo }) {
         // Capped chips stay readable by touch and hold; the tap just does nothing.
         if (!disabled) onToggle()
       }}>
-      <span aria-hidden="true">{trope.emoji}</span> {trope.text.length > 30 ? `${trope.text.slice(0, 29)}…` : trope.text}
+      <span className="draft-icon" aria-hidden="true"><TropeIcon trope={trope} styleId={styleId} /></span>{trope.text.length > 30 ? `${trope.text.slice(0, 29)}…` : trope.text}
     </button>
   )
 }

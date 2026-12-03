@@ -121,7 +121,7 @@ function Setup({ genre, theme }) {
         </section>
 
         {canDraft && (
-          <DraftSection tropes={tropes} want={want} avoid={avoid} wantCap={WANT_CAP} avoidCap={avoidCap}
+          <DraftSection tropes={tropes} styleId={theme.styleId} want={want} avoid={avoid} wantCap={WANT_CAP} avoidCap={avoidCap}
             onToggleWant={toggleWant} onToggleAvoid={toggleAvoid} onInfo={setDetail} />
         )}
         <div className="create__spacer" />
