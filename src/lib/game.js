@@ -1,4 +1,5 @@
 // Small game helpers shared by every screen (standings, copy, feel).
+import { hapticsEnabled, soundEnabled } from './profile'
 
 export const ordinal = (n) => ['1st', '2nd', '3rd'][n] || `${n + 1}th`
 
@@ -39,10 +40,11 @@ export function humanize(e) {
 }
 
 /** A haptic buzz on phones that support it. */
-export function buzz(pattern) { try { navigator.vibrate?.(pattern) } catch { /* unsupported */ } }
+export function buzz(pattern) { if (!hapticsEnabled()) return; try { navigator.vibrate?.(pattern) } catch { /* unsupported */ } }
 
 /** A short C-E-G chime on bingo. */
 export function chime() {
+  if (!soundEnabled()) return
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext
     if (!Ctx) return

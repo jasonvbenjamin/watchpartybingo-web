@@ -1,9 +1,12 @@
 // Waiting for the host: the code, invite, the draft row, and who's here.
 import { prettyPattern } from '../lib/game'
+import { useSafety, SafetyButton, useSafetyContextMenu } from '../components/safety/Safety'
 
 export default function Lobby({ s }) {
   const { game, players, pattern, share, canDraft, draftWant = [], draftAvoid = [] } = s
   const hasDraft = draftWant.length > 0 || draftAvoid.length > 0
+  const { displayName } = useSafety()
+  const rowMenu = useSafetyContextMenu()
   return (
     <div className="wrap">
       <div className="code-card">
@@ -28,12 +31,16 @@ export default function Lobby({ s }) {
       <div style={{ height: 16 }} />
       <div className="dim tiny" style={{ marginBottom: 8 }}>Win pattern: {prettyPattern(pattern)} · {players.length} in the room</div>
       <div className="roster">
-        {players.map((p) => (
-          <div className="roster-row" key={p.id}>
-            <div className="avatar">{(p.name || '?')[0].toUpperCase()}</div>
-            <div className="grow">{p.name}</div>
-          </div>
-        ))}
+        {players.map((p) => {
+          const shown = displayName(p.user_id, p.name)
+          return (
+            <div className="roster-row" key={p.id} {...rowMenu(p.user_id, p.name)}>
+              <div className="avatar">{(shown || '?')[0].toUpperCase()}</div>
+              <div className="grow">{shown}</div>
+              <SafetyButton userId={p.user_id} name={p.name} />
+            </div>
+          )
+        })}
       </div>
       <div className="spacer" />
       <div className="toast">⏳ Waiting for the host to start… get comfy.</div>

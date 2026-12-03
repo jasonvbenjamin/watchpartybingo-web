@@ -13,6 +13,8 @@ import {
 import { buildCard, hasBingo, squaresAway, FREE_INDEX, WANT_CAP, effectiveAvoidCap } from '../lib/bingo'
 import { buzz, chime, humanize } from '../lib/game'
 import { PREVIEW_GAME, PREVIEW_PLAYERS, PREVIEW_TROPES } from './previewData'
+import { ContentFilter, isBlockedFor } from '../lib/safety'
+import { recordGame, recordRecentShow, packSlugForTheme } from '../lib/profile'
 
 export const NAME_KEY = 'wpb-player-name'
 export const LAST_KEY = 'wpb-last-game'
@@ -82,6 +84,8 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
   const session = useRef(null)
   const pulseSeq = useRef(0)
   const liveOnRef = useRef(liveOn)
+  const uidRef = useRef(null)
+  uidRef.current = uid
   useEffect(() => () => session.current?.stop?.(), [])
   useEffect(() => { if (won) { chime(); buzz([0, 70, 50, 130]) } }, [won])
   useEffect(() => { localStorage.setItem('wpb-live', liveOn ? '1' : '0') }, [liveOn])
@@ -186,6 +190,27 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
       sentinel?.release?.().catch(() => {})
     }
   }, [playing])
+  // Your record (Profile): once the night wraps, remember it on this device.
+  // Keyed by game id, so a reload or the morning-after link never double counts.
+  useEffect(() => {
+    if (!finished || !game?.id || game.preview || !uid) return
+    const k = (x) => (x || '').toLowerCase()
+    if (!me && !players.some((p) => k(p.user_id) === k(uid))) return
+    const place = winners.findIndex((w) => k(w.user_id) === k(uid))
+    const packSlug = packSlugForTheme(game.theme)
+    const showName = game.show_ref?.name || game.watching || ''
+    const isNew = recordGame({
+      gameId: game.id, code: game.code, title: game.watching || game.show_ref?.name || null,
+      showRef: game.show_ref || null, packSlug, pattern,
+      won: place >= 0, place: place >= 0 ? place + 1 : null,
+      score: me?.score ?? localPts.total,
+      marked: (me?.marked?.length ?? localPts.dabs) || 0,
+      photos: me?.photos_taken ?? localPts.snaps, extraTaps: me?.extra_taps ?? localPts.repeats,
+      players: players.length, winnerNames: winners.map((w) => w.name).filter(Boolean),
+    })
+    if (isNew && showName) recordRecentShow(game.show_ref?.name ? game.show_ref : showName, packSlug)
+  }, [finished, game?.id, uid, me?.score, players.length, winners.length]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Celebrate on the server's word too (host-approved claims, lost responses).
   useEffect(() => { if (iWon) setWon(true) }, [iWon])
 
@@ -196,7 +221,8 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
       const key = (w.user_id || '').toLowerCase()
       if (seenWinners.current.has(key)) continue
       seenWinners.current.add(key)
-      if (key !== (uid || '').toLowerCase() && Array.isArray(w.card) && w.card.length === 25) {
+      // Blocked players get no room-wide moment on this device (iOS RoomBingoParty).
+      if (key !== (uid || '').toLowerCase() && !isBlockedFor(key, uid) && Array.isArray(w.card) && w.card.length === 25) {
         setViewWinner(w)
         buzz([0, 60, 40, 60])
       }
@@ -205,6 +231,7 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
 
   async function handleJoin() {
     if (!code.trim() || !name.trim()) return
+    if (!ContentFilter.isClean(name)) { setError(ContentFilter.nameMessage); return }
     setBusy(true); setError('')
     try {
       const id = await ensureSession()
@@ -319,7 +346,7 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
     const away = squaresAway(new Set([...markedArr, FREE_INDEX]), pattern)
     const subtitle = win ? "got BINGO. Here's the winning card."
       : away === 0 ? 'BINGO on the board' : `current card, ${away} to go`
-    setViewWinner({ name: isSelf ? 'You' : p.name, card: cardArr, marked: markedArr, subtitle, emoji: win ? '🏆' : '👀' })
+    setViewWinner({ user_id: p.user_id, name: isSelf ? 'You' : p.name, card: cardArr, marked: markedArr, subtitle, emoji: win ? '🏆' : '👀' })
   }
 
   /// A brief toast in the pulse stack: one place transient messages appear.
@@ -360,6 +387,8 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
   // A teammate just marked a square: names only, never the square.
   function showPulse(pl) {
     if (!liveOnRef.current) return
+    // Blocked players go quiet: no "<name> dabbed" pill.
+    if (isBlockedFor(pl?.userId, uidRef.current)) return
     const who = pl?.name || 'Someone'
     const verb = pl?.kind === 'snap' ? 'snapped' : 'dabbed'
     const id = ++pulseSeq.current
