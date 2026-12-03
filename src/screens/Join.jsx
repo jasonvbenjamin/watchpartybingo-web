@@ -3,9 +3,19 @@ import SiteFooter from '../components/SiteFooter'
 import ThemedRoom from '../components/ThemedRoom'
 import { Link } from '../router'
 import { paths } from '../routes'
+import { useState } from 'react'
+import { ContentFilter } from '../lib/safety'
+import { TermsNote } from '../components/safety/Safety'
 
 export default function Join({ s, entering = false }) {
   const { code, setCode, name, setName, busy, error, handleJoin } = s
+  /// The name other players will read: friendly, and 24 characters at most.
+  const [nameIssue, setNameIssue] = useState('')
+  const submit = () => {
+    if (!ContentFilter.isClean(name)) { setNameIssue(ContentFilter.nameMessage); return }
+    setNameIssue('')
+    handleJoin()
+  }
   if (entering) {
     // The host's own room: no gate, just a beat while the seat comes back.
     return (
@@ -24,15 +34,17 @@ export default function Join({ s, entering = false }) {
         <Link to={paths.home()} className="brand-text">Watch Party Bingo</Link>
         <h1>Join the game</h1>
         <p className="dim">Pop in the code your host shared, then pick a name. Make it fun.</p>
-        <form className="center-form" onSubmit={(e) => { e.preventDefault(); handleJoin() }}>
+        <form className="center-form" onSubmit={(e) => { e.preventDefault(); submit() }}>
           <input className="field code-field" placeholder="CODE" value={code} maxLength={12} aria-label="Game code"
             onChange={(e) => setCode(e.target.value.toUpperCase())} autoCapitalize="characters" />
-          <input className="field" placeholder="Your player name" value={name} maxLength={24} aria-label="Your player name"
-            onChange={(e) => setName(e.target.value)} />
-          {error && <div className="error" role="alert">{error}</div>}
+          <input className="field" placeholder="Your player name" value={name} maxLength={ContentFilter.nameLimit} aria-label="Your player name"
+            aria-invalid={!!nameIssue}
+            onChange={(e) => { setName(ContentFilter.limit(e.target.value, ContentFilter.nameLimit)); setNameIssue('') }} />
+          {(nameIssue || error) && <div className="error" role="alert">{nameIssue || error}</div>}
           <button className="btn btn-join" type="submit" disabled={busy || !code.trim() || !name.trim()}>
             {busy ? 'Joining…' : 'Join game'}
           </button>
+          <TermsNote />
         </form>
       </div></div>
       <SiteFooter />

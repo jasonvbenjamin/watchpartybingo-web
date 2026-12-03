@@ -11,6 +11,10 @@ import WinnerCardSheet from '../components/game/WinnerCardSheet'
 import Celebration from '../components/game/Celebration'
 import { themeForPayload } from '../lib/theme'
 import { ordinal, winIndex } from '../lib/game'
+import { SafetyProvider } from '../components/safety/Safety'
+import ShareWinButton from '../components/game/ShareWinButton'
+import { displayNameFor, useBlockList } from '../lib/safety'
+import { FREE_INDEX } from '../lib/bingo'
 import Lobby from './Lobby'
 import Game from './Game'
 import Results from './Results'
@@ -19,8 +23,11 @@ export default function GameRoom({ s }) {
   const { game, players, uid, winners, playing, finished, iWon, iPending, myScore, tropes, card, marked } = s
   const theme = themeForPayload(game?.theme, game?.watching)
   const myRank = winIndex(winners, uid)
+  useBlockList() // re-render the banners when someone is blocked
+  const nameOf = (id, n) => displayNameFor(id, n, uid)
 
   return (
+    <SafetyProvider uid={uid} code={game?.code} selfName={s.name} people={[...players, ...winners]}>
     <ThemedRoom theme={theme} phone className="game">
       <div className="topbar">
         {/* Leaving tells the server, after asking: mid-game this is one tap from losing your card. */}
@@ -39,12 +46,18 @@ export default function GameRoom({ s }) {
       {iWon && !finished && (
         <div className="win-banner">
           🎉 BINGO{myRank >= 0 ? `, ${ordinal(myRank)} to bingo` : ''}. That spot is locked 🔒. Kick back, the show&apos;s not over.
+          <div style={{ marginTop: 8 }}>
+            <ShareWinButton compact kind="primary" card={card} tropes={tropes} marked={marked} pattern={s.pattern} theme={theme}
+              playerName={s.name || s.me?.name} showName={game?.watching || game?.show_ref?.name || 'Watch Party Bingo'}
+              stats={{ marked: [...marked].filter((x) => x !== FREE_INDEX).length,
+                extraTaps: s.me?.extra_taps ?? s.localPts.repeats, points: myScore }} />
+          </div>
         </div>
       )}
       {!iWon && winners.length > 0 && !finished && (
         <div className="win-banner quiet" style={{ cursor: 'pointer' }} role="button" tabIndex={0}
-          onClick={() => { const w = winners.find((x) => Array.isArray(x.card)); if (w) s.setViewWinner(w) }}>
-          🏆 {winners[0]?.name} got bingo{winners.length > 1 ? ` (+${winners.length - 1} more)` : ''}. Second place is still up for grabs.
+          onClick={() => { const w = winners.find((x) => Array.isArray(x.card)); if (w) s.setViewWinner({ ...w, name: nameOf(w.user_id, w.name) }) }}>
+          🏆 {nameOf(winners[0]?.user_id, winners[0]?.name)} got bingo{winners.length > 1 ? ` (+${winners.length - 1} more)` : ''}. Second place is still up for grabs.
         </div>
       )}
       {iPending && (
@@ -87,5 +100,6 @@ export default function GameRoom({ s }) {
       )}
       {s.won && <Celebration />}
     </ThemedRoom>
+    </SafetyProvider>
   )
 }

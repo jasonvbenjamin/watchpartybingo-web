@@ -7,6 +7,7 @@ import { PACK_TOKENS } from '../lib/packTokens'
 import { ShowHeroCard } from '../components/host/ShowArt'
 import Button from '../components/Button'
 import '../styles/host.css'
+import { useSafety, SafetyButton, useSafetyContextMenu } from '../components/safety/Safety'
 
 export default function Lobby({ s }) {
   const { game, players, pattern, share, canDraft, draftWant = [], draftAvoid = [], isHost } = s
@@ -17,6 +18,8 @@ export default function Lobby({ s }) {
   const prize = isHost ? readPrize(game?.id) : null
   const hostId = (game?.host_id || '').toLowerCase()
   const roster = [...players].sort((a, b) => ((b.user_id || '').toLowerCase() === hostId) - ((a.user_id || '').toLowerCase() === hostId))
+  const { displayName } = useSafety()
+  const rowMenu = useSafetyContextMenu()
 
   return (
     <div className="wrap lobby">
@@ -75,13 +78,17 @@ export default function Lobby({ s }) {
 
       <div className="dim tiny lobby__label">Players ({players.length})</div>
       <div className="roster">
-        {roster.map((p) => (
-          <div className="roster-row" key={p.id || p.user_id}>
-            <div className="avatar">{(p.name || '?')[0].toUpperCase()}</div>
-            <div className="grow">{p.name}</div>
-            {(p.user_id || '').toLowerCase() === hostId && <span className="tag-host">HOST</span>}
-          </div>
-        ))}
+        {roster.map((p) => {
+          const shown = displayName(p.user_id, p.name)
+          return (
+            <div className="roster-row" key={p.id || p.user_id} {...rowMenu(p.user_id, p.name)}>
+              <div className="avatar">{(shown || '?')[0].toUpperCase()}</div>
+              <div className="grow">{shown}</div>
+              {(p.user_id || '').toLowerCase() === hostId && <span className="tag-host">HOST</span>}
+              <SafetyButton userId={p.user_id} name={p.name} />
+            </div>
+          )
+        })}
       </div>
       <div className="spacer" />
       {isHost ? (

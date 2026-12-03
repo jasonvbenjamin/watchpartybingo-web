@@ -2,9 +2,12 @@
 import { Sheet } from '../Sheet'
 import { squaresAway } from '../../lib/bingo'
 import { compareStandings, ordinal } from '../../lib/game'
+import { useSafety, SafetyButton, useSafetyContextMenu } from '../safety/Safety'
 
 export default function PlayersSheet({ players, pattern, uid, myMarked, hostId, winners, onClose, onViewPlayer }) {
   const key = (s) => (s || '').toLowerCase()
+  const { displayName } = useSafety()
+  const rowMenu = useSafetyContextMenu()
   const winRank = (id) => winners.findIndex((w) => key(w.user_id) === key(id))
   const awayOf = (p) => squaresAway(key(p.user_id) === key(uid) ? [...myMarked] : (p.marked || []), pattern)
   // A row is peekable when SOME 25-cell card exists for that player.
@@ -25,11 +28,12 @@ export default function PlayersSheet({ players, pattern, uid, myMarked, hostId, 
               style={canPeek ? { cursor: 'pointer' } : undefined}
               role={canPeek ? 'button' : undefined} tabIndex={canPeek ? 0 : undefined}
               onKeyDown={canPeek ? (e) => { if (e.key === 'Enter') onViewPlayer(p) } : undefined}
-              onClick={canPeek ? () => onViewPlayer(p) : undefined}>
+              onClick={canPeek ? () => onViewPlayer(p) : undefined}
+              {...rowMenu(p.user_id, p.name)}>
               <div className="rank">{win >= 0 ? '🏆' : idx + 1}</div>
-              <div className="avatar">{(p.name || '?')[0].toUpperCase()}</div>
+              <div className="avatar">{(displayName(p.user_id, p.name) || '?')[0].toUpperCase()}</div>
               <div className="grow">
-                {p.name}
+                {displayName(p.user_id, p.name)}
                 {key(p.user_id) === key(uid) && <span className="dim"> (you)</span>}
                 {key(p.user_id) === key(hostId) && <span className="tag-host" style={{ marginLeft: 8 }}>HOST</span>}
               </div>
@@ -38,6 +42,7 @@ export default function PlayersSheet({ players, pattern, uid, myMarked, hostId, 
                 {win < 0 && <div className="dim" style={{ fontSize: 11 }}>{away === 0 ? 'BINGO' : `${away} away`}</div>}
               </div>
               {canPeek && <div className="dim" style={{ fontSize: 14, marginLeft: 6 }}>›</div>}
+              <SafetyButton userId={p.user_id} name={p.name} />
             </div>
           )
         })}

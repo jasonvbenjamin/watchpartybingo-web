@@ -12,12 +12,13 @@ import JoinRoute from './screens/JoinRoute'
 import PackPreview from './screens/PackPreview'
 import HostSearch from './screens/HostSearch'
 import HostSetup from './screens/HostSetup'
-import { Profile, GameById } from './screens/stubs'
+import { GameById } from './screens/stubs'
 import Solo from './screens/Solo'
 import CustomCard from './screens/CustomCard'
 import Templates from './screens/Templates'
 import CreateFromTemplate from './screens/CreateFromTemplate'
 import TropeLibrary from './screens/TropeLibrary'
+import Profile from './screens/Profile'
 
 const ROUTES = [
   { path: '/', element: <HomeOrJoin /> },

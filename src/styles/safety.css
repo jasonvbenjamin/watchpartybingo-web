@@ -1,0 +1,61 @@
+/* Safety kit: the ⋯ menu, block confirmation, report note, snap viewer,
+   blocked players, the terms note. Imported by components/safety. */
+
+/* Prompts sit above any sheet or viewer they were opened from. */
+.sheet-scrim:has(.safety-sheet) { z-index: 80; }
+.modal-scrim:has(.safety-dialog) { z-index: 90; }
+
+.safety-more { flex: none; width: 34px; height: 34px; margin-left: 4px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: transparent; color: var(--text-tertiary); }
+.safety-more:hover, .safety-more:focus-visible { background: var(--surface-09); color: var(--text); }
+.safety-more:focus-visible { outline: 2px solid var(--cream); outline-offset: 1px; }
+
+.safety-sheet { padding-top: 26px; }
+.safety-sheet__who { text-align: center; font-family: var(--display); font-weight: 800; font-size: 17px;
+  color: var(--cream); margin: 0 40px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.safety-action { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px;
+  margin-top: 8px; border: none; border-radius: var(--r-button); background: var(--surface-09);
+  color: var(--text); font-size: 16px; font-weight: 700; text-align: left; }
+.safety-action:active { transform: scale(0.98); }
+.safety-action--danger { color: #FF8A7A; }
+.safety-action--cancel { justify-content: center; background: transparent; color: var(--text-dim); }
+
+.safety-dialog { text-align: center; padding-top: 30px; }
+.safety-dialog .close { display: none; }
+.safety-dialog__title { margin: 0 0 6px; font-size: 22px; }
+.safety-dialog__body { margin: 0 0 18px; color: var(--text-dim); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.safety-dialog__cancel { margin-top: 10px; }
+
+/* Full-size snap: black, the photo fit to the screen, close at the left, ⋯ at the right. */
+.modal-scrim:has(.snap-viewer) { background: #000; padding: 0; z-index: 70; }
+.modal-card.snap-viewer { max-width: none; height: 100%; border-radius: 0; background: #000; padding: 0;
+  display: flex; align-items: center; justify-content: center; box-shadow: none; }
+.modal-card.snap-viewer::before { display: none; }
+.snap-viewer .close { left: 16px; right: auto; top: calc(12px + env(safe-area-inset-top)); width: 44px; height: 44px;
+  background: rgba(34, 29, 64, 0.85); }
+.snap-viewer__more { position: absolute; right: 16px; top: calc(12px + env(safe-area-inset-top)); z-index: 1;
+  width: 44px; height: 44px; border-radius: 50%; border: none; display: grid; place-items: center;
+  background: rgba(34, 29, 64, 0.85); color: var(--text); }
+.snap-viewer__img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.snap-viewer__img--empty { font-size: 48px; color: var(--text-tertiary); }
+.snap-viewer__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 2px; text-align: left;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7)); }
+.snap-viewer__cap b { font-size: 15px; color: var(--text); }
+.snap-viewer__cap span { font-size: 13px; color: var(--text-dim); }
+
+/* Blocked players */
+.blocked-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 8px; text-align: center; }
+.blocked-empty__icon { color: var(--text-tertiary); transform: scale(1.5); margin-bottom: 6px; }
+.blocked-empty p { margin: 0; color: var(--text-dim); font-size: 15px; }
+.blocked-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.blocked-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-button); background: var(--surface-09); }
+.blocked-row__icon { color: var(--text-tertiary); display: inline-flex; }
+.blocked-row__name { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blocked-row__unblock { border: none; background: none; color: var(--mustard); font-weight: 800; font-size: 15px; padding: 6px 4px; }
+.blocked-note { margin: 10px 0 0; font-size: 12px; color: var(--text-tertiary); }
+.blocked-done { margin-top: 18px; }
+
+/* Terms note under Join */
+.terms-note { margin: 0; text-align: center; font-size: 12px; color: var(--text-tertiary); }
+.terms-note a { color: var(--text-dim); text-decoration: underline; }
