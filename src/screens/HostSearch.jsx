@@ -5,7 +5,7 @@
 //   2. Stage it: the picked show becomes the set and the packs deal out as a
 //      deck, the best match for tonight's show leading, with a pinned
 //      "Play <Pack>" so choosing is unmistakable. The last card is Magic Maker
-//      (paid, iPhone only).
+//      (paid, iPhone only), hidden while MAGIC_MAKER_ENABLED is false.
 // Picking a pack opens the pack page with the show attached; ?q= prefills.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -24,6 +24,7 @@ import { ShowArtThumb, ShowPosterCard, ShowHeroCard } from '../components/host/S
 import { DeckCarousel, PackDeckCard, DeckChip } from '../components/host/PackDeck'
 import ShowCardSheet from '../components/host/ShowCardSheet'
 import { APP_STORE_URL } from '../components/AppStoreMention'
+import { MAGIC_MAKER_ENABLED } from '../lib/config'
 import '../styles/host.css'
 
 const MAGIC_ID = 'magic-maker-card'
@@ -197,6 +198,7 @@ function PackStage({ show, genres, onChange, onAbout, onGo }) {
       id: MAGIC_ID, label: `Make the ${show.name} pack with Magic Maker, in the iPhone app`,
       render: () => <MagicCard show={show} />, onPick: openMagic,
     }
+    if (!MAGIC_MAKER_ENABLED) return packs
     const magicLeads = resolved && matched.length === 0 && !last
     return magicLeads ? [magic, ...packs] : [...packs, magic]
   }, [genres, matched, resolved, last, show, onGo])
@@ -228,7 +230,7 @@ function PackStage({ show, genres, onChange, onAbout, onGo }) {
       )}
 
       <div className="pinned-cta">
-        {current?.id === MAGIC_ID
+        {MAGIC_MAKER_ENABLED && current?.id === MAGIC_ID
           ? <Button block kind="secondary" onClick={openMagic} disabled={!APP_STORE_URL} icon="✨">Get Magic Maker in the iPhone app</Button>
           : current && <Button block onClick={current.onPick} icon="▶">{`Play ${current.genre.name}`}</Button>}
       </div>

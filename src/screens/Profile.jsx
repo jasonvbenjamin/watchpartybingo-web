@@ -12,6 +12,7 @@ import { paths, staticPages } from '../routes'
 import ThemedRoom from '../components/ThemedRoom'
 import SiteFooter from '../components/SiteFooter'
 import AppStoreMention, { APP_STORE_URL } from '../components/AppStoreMention'
+import { MAGIC_MAKER_ENABLED } from '../lib/config'
 import BlockedPlayersSheet from '../components/safety/BlockedPlayersSheet'
 import PlayItAgainSheet, { ShowThumb, replayPath } from '../components/profile/PlayItAgainSheet'
 import GameRecapSheet, { StatTile } from '../components/profile/GameRecapSheet'
@@ -119,7 +120,7 @@ export default function Profile() {
         </section>
 
         {/* Premium lives in the iPhone app; say what it unlocks and where. */}
-        {APP_STORE_URL ? (
+        {MAGIC_MAKER_ENABLED && (APP_STORE_URL ? (
           <a className="magic-banner" href={APP_STORE_URL} rel="noopener">
             <MagicBannerBody />
           </a>
@@ -127,7 +128,7 @@ export default function Profile() {
           <div className="magic-banner">
             <MagicBannerBody />
           </div>
-        )}
+        ))}
         <AppStoreMention className="profile__appstore" />
 
         <section className="profile-section" aria-labelledby="settings-h">

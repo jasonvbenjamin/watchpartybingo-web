@@ -4,6 +4,7 @@
 // own file in src/screens/ and pointing the route table (src/App.jsx) at it.
 
 import { useParams, useSearchParams, Navigate } from '../router'
+import { MAGIC_MAKER_ENABLED } from '../lib/config'
 import { paths } from '../routes'
 import { themeForGenre } from '../lib/theme'
 import { readLastGame } from '../game/useGameSession'
@@ -32,7 +33,9 @@ export function Solo() {
 
 /** /create: make your own card (iOS CustomBingo + Magic Maker). */
 export function CustomCard() {
-  return <StubScreen title="Make your own" note="Build a card square by square, or let Magic Maker draft one for your show. Coming to the web soon." />
+  return <StubScreen title="Make your own" note={MAGIC_MAKER_ENABLED
+    ? 'Build a card square by square, or let Magic Maker draft one for your show. Coming to the web soon.'
+    : 'Build a card square by square. Coming to the web soon.'} />
 }
 
 /** /templates: packs and saved cards (iOS TemplateGallery). */

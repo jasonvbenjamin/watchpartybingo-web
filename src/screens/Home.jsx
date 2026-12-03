@@ -8,6 +8,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from '../router'
+import { MAGIC_MAKER_ENABLED } from '../lib/config'
 import { paths } from '../routes'
 import { useGenres, decksIn, DECK_CATEGORIES } from '../lib/genres'
 import { readLastGame } from '../game/useGameSession'
@@ -122,7 +123,7 @@ export default function Home() {
                 </span>
                 <span className="make-row__text">
                   <span className="make-row__title">Make your own</span>
-                  <span className="make-row__sub">Square by square, or Magic Maker</span>
+                  <span className="make-row__sub">{MAGIC_MAKER_ENABLED ? 'Square by square, or Magic Maker' : 'Square by square'}</span>
                 </span>
               </Link>
             )}

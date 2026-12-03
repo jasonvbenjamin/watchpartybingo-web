@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from 'react'
 import { useNavigate, Link } from '../router'
+import { MAGIC_MAKER_ENABLED } from '../lib/config'
 import { paths } from '../routes'
 import { themeForGenre, resolveStyle, stageOf } from '../lib/theme'
 import { contrastingText } from '../lib/color'
@@ -101,7 +102,7 @@ export default function CustomCard() {
         <section className="setup-section">
           <div className="setup-row">
             <h2 className="setup-head"><span aria-hidden="true">☰</span> Prompts</h2>
-            <button type="button" className="magic-btn" onClick={() => setMagic(true)} aria-label="Magic Maker, AI card generator">✨ Magic Maker</button>
+            {MAGIC_MAKER_ENABLED && <button type="button" className="magic-btn" onClick={() => setMagic(true)} aria-label="Magic Maker, AI card generator">✨ Magic Maker</button>}
           </div>
           <p className="setup-note">One prompt per line, {MINIMUM_PROMPTS} minimum. A leading emoji is detected automatically.</p>
           <textarea className="create__prompts" value={rawText} onChange={(e) => setRawText(e.target.value)}
@@ -156,7 +157,7 @@ export default function CustomCard() {
             else setOverrides((o) => ({ ...o, [emojiTarget.key]: e }))
           }} />
       )}
-      {magic && (
+      {MAGIC_MAKER_ENABLED && magic && (
         <Sheet onClose={() => setMagic(false)} title="Magic Maker" className="magic-sheet">
           <div className="big-emoji" aria-hidden="true">✨</div>
           <p className="def">Tell Magic Maker what you’re watching and it writes a full card for you. Get Magic Maker in the iPhone app.</p>
