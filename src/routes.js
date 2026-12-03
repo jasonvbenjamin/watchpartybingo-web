@@ -7,9 +7,11 @@
 //   /pack/:slug        Pack preview (iOS GenrePreview)
 //   /host              Search a show / pick a pack (iOS ShowPickerSheet)
 //   /host/setup        Host setup: pattern, draft, invite (iOS GameSetup)
-//   /solo/:slug        Solo play on a pack
+//   /solo/:slug        Solo play on a pack slug or custom-<id> (query: lib/soloSession soloPath)
 //   /create            Make your own card (iOS CustomBingo)
 //   /templates         Packs and saved cards (iOS TemplateGallery)
+//   /templates/:ref    Set up a solo game from a pack slug or custom-<id> (iOS CreateFromTemplate)
+//   /tropes            Every square in every deck, searchable (iOS TropeLibrary)
 //   /profile           Profile (iOS Profile)
 //   /preview           Sample board with mock data (also ?preview=1 on any path)
 
@@ -31,6 +33,8 @@ export const paths = {
   solo: (slug) => `/solo/${enc(slug)}`,
   create: () => '/create',
   templates: () => '/templates',
+  template: (ref) => `/templates/${enc(ref)}`,
+  tropes: () => '/tropes',
   profile: () => '/profile',
   preview: () => '/preview',
 }
