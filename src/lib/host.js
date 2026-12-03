@@ -13,14 +13,19 @@ import { cleanShowRef } from './shows'
 
 /** GenreThemePayload(genre:): the six theme keys, so joiners render without the genres table. */
 export function themePayload(genre) {
+  // iOS decodes every field as required (GenreThemePayload), so a missing one
+  // would leave iPhone players unable to open the room. Custom cards only carry
+  // two colours; fill the rest from them.
   const t = genre?.theme || {}
+  const accent = t.accentPrimary || t.markedSquareColor || '#E2482D'
+  const marked = t.markedSquareColor || accent
   return {
-    backgroundGradient: t.backgroundGradient ?? null,
-    accentPrimary: t.accentPrimary ?? null,
-    accentSecondary: t.accentSecondary ?? null,
-    accentTertiary: t.accentTertiary ?? null,
-    markedSquareColor: t.markedSquareColor ?? null,
-    decorativeEmojis: t.decorativeEmojis ?? [],
+    backgroundGradient: t.backgroundGradient || { kind: 'linear', colors: [accent, '#15122B'], angle: 135 },
+    accentPrimary: accent,
+    accentSecondary: t.accentSecondary || marked,
+    accentTertiary: t.accentTertiary || '#FFC83D',
+    markedSquareColor: marked,
+    decorativeEmojis: t.decorativeEmojis?.length ? t.decorativeEmojis : [genre?.emoji || '🎬'],
   }
 }
 

@@ -12,7 +12,8 @@ import { useSearchParams, useLocation, useNavigate, Link } from '../router'
 import { paths } from '../routes'
 import { getGenre } from '../lib/genres'
 import { themeForGenre } from '../lib/theme'
-import { ContentFilter } from '../lib/filter'
+import { ContentFilter } from '../lib/safety'
+import { getCustomCard, cardToGenre } from '../lib/customCards'
 import { createGame } from '../lib/host'
 import { readStagedShow, recordShow, searchShows, isMovie, showSubtitle, showKey } from '../lib/shows'
 import { NAME_KEY, writeLastGame } from '../game/useGameSession'
@@ -48,11 +49,15 @@ export default function HostSetup() {
   const { state } = useLocation()
   const navigate = useNavigate()
   const slug = params.get('pack') || ''
+  const customId = params.get('custom') || ''
+  // "Play it again" hands over a plain show name; a picked show arrives as source:id.
+  const showParam = params.get('show') || ''
+  const plainShowName = showParam && !showParam.includes(':') ? showParam : ''
   const [genre, setGenre] = useState(undefined)
   const [show, setShow] = useState(() => readStagedShow(params.get('show'), state?.show))
   const [aboutShow, setAboutShow] = useState(false)
 
-  const [watching, setWatching] = useState('')
+  const [watching, setWatching] = useState(plainShowName)
   const [gameName, setGameName] = useState('')
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
@@ -65,10 +70,15 @@ export default function HostSetup() {
 
   useEffect(() => {
     let on = true
+    if (customId) {
+      const card = getCustomCard(customId)
+      setGenre(card ? cardToGenre(card) : null)
+      return () => { on = false }
+    }
     if (!slug) { setGenre(null); return undefined }
     getGenre(slug).then((g) => { if (on) setGenre(g && g.tropes?.length ? g : null) })
     return () => { on = false }
-  }, [slug])
+  }, [slug, customId])
 
   const theme = useMemo(() => themeForGenre(genre || slug), [genre, slug])
 

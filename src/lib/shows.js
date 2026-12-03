@@ -13,6 +13,7 @@
 // exact jsonb iOS stores on games.show_ref (nil keys omitted, never null).
 
 import { supabase } from './supabase'
+import { recordRecentShow } from './profile'
 
 let functionsBlocked = false
 
@@ -295,7 +296,9 @@ export function matchPacks(detail, showName) {
 
 // MARK: - Your shows (iOS RecentShowsStore, on this device)
 
-const RECENT_KEY = 'wpb-recent-shows'
+// Hosting's own memory of show → last pack (deck ordering). The Profile shelf
+// ('wpb-recent-shows') is fed from recordShow below.
+const RECENT_KEY = 'wpb-host-shows'
 
 export function recentShows() {
   try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((e) => e?.ref?.id) } catch { return [] }
@@ -307,6 +310,7 @@ export function recordShow(ref, genreSlug) {
   if (!clean) return
   const rest = recentShows().filter((e) => !sameShow(e.ref, clean))
   try { localStorage.setItem(RECENT_KEY, JSON.stringify([{ ref: clean, genreSlug, ts: Date.now() }, ...rest].slice(0, 20))) } catch { /* full */ }
+  recordRecentShow(clean, genreSlug)
 }
 
 /** The pack this show was last played with, if any. */

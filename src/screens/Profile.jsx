@@ -135,7 +135,7 @@ export default function Profile() {
           <div className="settings-card">
             <ToggleRow label="Sound" icon="🔊" on={soundEnabled()} onChange={setSound} />
             <ToggleRow label="Haptics" icon="📳" on={hapticsEnabled()} onChange={setHaptics} />
-            <Link className="settings-row" to={paths.templates()}>
+            <Link className="settings-row" to={paths.tropes()}>
               <span className="settings-row__icon" aria-hidden="true">📚</span>
               <span className="settings-row__label">Trope Library</span>
               <span className="settings-row__chev" aria-hidden="true">›</span>
