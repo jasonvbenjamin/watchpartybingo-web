@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Mobile-web player for WatchPartyBingo — join a game by code and play, on the same Supabase backend as the iOS app.",
+  "description": "Watch Party Bingo on the web: the same game as the iOS app, on the same Supabase backend.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
