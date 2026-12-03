@@ -3,50 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy Policy — Watch Party Bingo</title>
+    <meta name="theme-color" content="#15122B" />
+    <title>Privacy Policy · Watch Party Bingo</title>
     <meta name="description" content="How Watch Party Bingo handles your data." />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        --ink: #08080c; --surface: #101016; --hairline: rgba(255, 255, 255, 0.1);
-        --text: #ffffff; --text-dim: rgba(255, 255, 255, 0.66); --text-faint: rgba(255, 255, 255, 0.4);
-        --accent: #b43bff;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0; background: var(--ink); color: var(--text);
-        font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      .wrap { max-width: 44rem; margin: 0 auto; padding: 48px 22px 80px; }
-      .brand { font-family: "Dela Gothic One", system-ui, sans-serif; font-size: 14px; letter-spacing: 0.02em; }
-      .brand a { color: var(--accent); text-decoration: none; }
-      h1 { font-family: "Dela Gothic One", system-ui, sans-serif; font-size: clamp(28px, 7vw, 40px); line-height: 1.1; margin: 18px 0 6px; }
-      .updated { color: var(--text-faint); font-size: 14px; margin: 0 0 32px; }
-      h2 { font-size: 19px; margin: 34px 0 10px; }
-      p, li { color: var(--text-dim); }
-      strong { color: var(--text); font-weight: 600; }
-      a { color: var(--accent); }
-      ul { padding-left: 20px; }
-      li { margin: 6px 0; }
-      .card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 18px 20px; margin-top: 14px; }
-      hr { border: none; border-top: 1px solid var(--hairline); margin: 40px 0; }
-      footer { color: var(--text-faint); font-size: 13px; }
-    </style>
+    <link rel="stylesheet" href="/legal.css" />
   </head>
   <body>
     <main class="wrap">
       <div class="brand"><a href="/">← Watch Party Bingo</a></div>
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated June 19, 2026</p>
+      <p class="updated">Last updated December 2, 2026</p>
 
       <p>
         Watch Party Bingo lets you play live bingo with friends around the shows, games, and events you
         watch together. This policy explains what information the app and web player collect, how it's used,
-        and the choices you have. We aim to collect as little as possible.
+        who helps us run it, and the choices you have. We aim to collect as little as possible.
       </p>
 
       <h2>Information we collect</h2>
@@ -54,17 +26,24 @@
         <li><strong>Anonymous account.</strong> When you start or join a game, we create an anonymous account
           (a random identifier) so your game can sync across devices. You don't need to give an email or
           password to play.</li>
+        <li><strong>Sign in with Apple (optional).</strong> If you choose to sign in with Apple in the iOS app,
+          Apple gives us a stable account identifier, and your name and email address (which can be an Apple
+          private relay address) only if you choose to share them. We use this to keep your games and
+          progress with you across devices.</li>
         <li><strong>Display name.</strong> The name you enter for a game, shown to the other players in that
           same game.</li>
         <li><strong>Gameplay data.</strong> The games you host or join, the squares you mark, your score, and
-          win claims — so the live board and leaderboard work.</li>
+          win claims, so the live board and leaderboard work.</li>
         <li><strong>Photos ("Snaps").</strong> If you choose to capture or upload a photo during a game, we
-          store it so it can be shown to the players in that game. Snaps are kept private to that game's
-          members.</li>
+          store it so it can be shown to the players in that game, during the game and on the results
+          screen afterwards. Snaps are visible only to the members of that game's room, not to the public.</li>
+        <li><strong>Card prompts and show searches.</strong> If you use Magic Maker or search for a show, we
+          receive what you type (for example, a show name or a description of the card you want) so we can
+          find the show and build your card.</li>
         <li><strong>Beta sign-ups.</strong> If you ask to join the beta, we store the email address you
           provide so we can contact you about the app.</li>
         <li><strong>Purchases.</strong> Premium purchases are processed by Apple. We receive confirmation of
-          what you're entitled to — never your card or payment details.</li>
+          what you're entitled to, never your card or payment details.</li>
         <li><strong>Basic technical data.</strong> Like most online services, our infrastructure provider
           processes standard request data (such as IP address and timestamps) to operate and secure the
           service.</li>
@@ -74,34 +53,62 @@
       <ul>
         <li>Run your games and sync state live between players.</li>
         <li>Show names, scores, leaderboards, and Snaps to the players in your game.</li>
+        <li>Find shows and generate bingo cards and show facts.</li>
         <li>Provide premium features you've purchased.</li>
         <li>Contact you if you signed up for the beta.</li>
-        <li>Keep the service working, secure, and free of abuse.</li>
+        <li>Review reports and keep the service working, secure, and free of abuse.</li>
       </ul>
 
-      <h2>How it's shared</h2>
+      <h2>Who helps us run it</h2>
       <p>
         <strong>We don't sell your personal information, and we don't use it for third-party advertising.</strong>
-        Data is processed by the providers that run the app for us — our backend host
-        (<a href="https://supabase.com/privacy" rel="noopener">Supabase</a>) and Apple (for purchases and
-        push). We may disclose information if required by law or to protect the safety and integrity of the
-        service.
+        We share data only with the providers that run parts of the app for us, and only what each one needs:
+      </p>
+      <ul>
+        <li><strong>Supabase</strong> hosts our database, sign-in, file storage (including Snaps), and server
+          functions. All of the data described above is stored with Supabase.
+          (<a href="https://supabase.com/privacy" rel="noopener">Supabase privacy policy</a>)</li>
+        <li><strong>Apple</strong> provides Sign in with Apple, processes in-app purchases and subscriptions,
+          and delivers push notifications.
+          (<a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple privacy policy</a>)</li>
+        <li><strong>Anthropic</strong> (the maker of Claude) generates content for us. When you use Magic Maker,
+          your card prompt and facts about the show you picked are sent to Anthropic so it can write your
+          bingo squares and show facts. We don't send your name, email, or photos for this.
+          (<a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic privacy policy</a>)</li>
+        <li><strong>TheTVDB and TVmaze</strong> power show search and show artwork. The show names you search
+          for are sent to them to find matches. Show artwork may load directly from their servers, which,
+          like any website, can see your device's IP address.
+          (<a href="https://thetvdb.com/privacy-policy" rel="noopener">TheTVDB</a>,
+          <a href="https://www.tvmaze.com/site/privacy" rel="noopener">TVmaze</a>)</li>
+      </ul>
+      <p>
+        We may also disclose information if required by law or to protect the safety and integrity of the
+        service and its players.
       </p>
 
-      <h2>Data retention &amp; your choices</h2>
+      <h2>Data retention</h2>
       <ul>
         <li>Game data is kept so you and other players have game history; we remove it when it's no longer
           needed to run the service.</li>
-        <li>You can ask us to access or delete your data, including Snaps you've shared, by emailing the
-          address below.</li>
-        <li>You can leave a game at any time, and you can decline to share photos.</li>
+        <li>When we remove content or a player for breaking our <a href="/terms/">Terms of Use</a>, the
+          offending content is deleted.</li>
+      </ul>
+
+      <h2>Deleting your data</h2>
+      <ul>
+        <li><strong>In the app.</strong> If you've signed in with Apple, open your Profile in the iOS app and
+          tap <strong>Delete Account</strong>. This permanently deletes your account and the data tied to it.</li>
+        <li><strong>By email.</strong> Playing as a guest, or on the web? Email
+          <a href="mailto:team@lovefromlosfeliz.com">team@lovefromlosfeliz.com</a> with the game code and the
+          display name you used, and we'll delete your data, including any Snaps you shared.</li>
+        <li>You can leave a game at any time, and you can always decline to share photos.</li>
       </ul>
 
       <h2>Children</h2>
       <p>
-        Watch Party Bingo isn't directed to children under 13 (or under 16 in the EEA/UK). We don't knowingly
-        collect personal information from children. If you believe a child has provided us information, contact
-        us and we'll delete it.
+        Watch Party Bingo is for people 13 and older (16 and older in the EEA and UK) and isn't directed to
+        children. We don't knowingly collect personal information from children. If you believe a child has
+        provided us information, contact us and we'll delete it.
       </p>
 
       <h2>Changes</h2>
@@ -112,12 +119,17 @@
 
       <h2>Contact</h2>
       <div class="card">
-        Questions, or a data access/deletion request? Email
+        Questions, or a data access or deletion request? Email
         <a href="mailto:team@lovefromlosfeliz.com">team@lovefromlosfeliz.com</a>.
       </div>
 
       <hr />
-      <footer>© 2026 Watch Party Bingo. All rights reserved.</footer>
+      <nav class="site-foot" aria-label="Site">
+        <a href="/terms/">Terms</a>
+        <a href="/privacy/" aria-current="page">Privacy</a>
+        <a href="/support/">Support</a>
+      </nav>
+      <div class="copyright">© 2026 Watch Party Bingo. All rights reserved.</div>
     </main>
   </body>
 </html>
