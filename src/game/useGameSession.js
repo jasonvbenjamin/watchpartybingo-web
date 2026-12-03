@@ -1,0 +1,404 @@
+// The live guest session: join by code, draft, dab, snap, standings, wrap-up.
+//
+// This is the old App.jsx state machine moved out of the view, line for line,
+// so the screens (Join, Lobby, Game, Results) are pure renders of one object.
+// Behaviour is unchanged; read the comments before "simplifying" anything here,
+// most of them are the scar tissue of a real game night.
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ensureSession, joinGame, leaveGame, fetchGame, fetchFinishedGameByCode, fetchPlayerStates, storeCard,
+  markSquare, claimBingo, subscribeGame, recordSnap, recordRepeat, uploadSnap,
+} from '../lib/supabase'
+import { buildCard, hasBingo, squaresAway, FREE_INDEX, WANT_CAP, effectiveAvoidCap } from '../lib/bingo'
+import { buzz, chime, humanize } from '../lib/game'
+import { PREVIEW_GAME, PREVIEW_PLAYERS, PREVIEW_TROPES } from './previewData'
+
+export const NAME_KEY = 'wpb-player-name'
+export const LAST_KEY = 'wpb-last-game'
+/// A game is a NIGHT, not an account. We remember the code you're playing so a
+/// reload drops you back at the join screen with it filled in, but only for the
+/// length of an evening. Come back on Saturday and you get the front door.
+const LAST_TTL_MS = 12 * 60 * 60 * 1000
+
+/** The game you were in tonight: { code, gameId } or null. */
+export function readLastGame() {
+  try {
+    const { code, ts, gameId } = JSON.parse(localStorage.getItem(LAST_KEY) || '{}')
+    return code && Date.now() - ts < LAST_TTL_MS ? { code, gameId: gameId || null } : null
+  } catch { return null }
+}
+export const readLastCode = () => readLastGame()?.code || ''
+
+/**
+ * @param {object} opts
+ * @param {string} opts.initialCode  code from the URL (/join/:code or ?code=)
+ * @param {boolean} opts.preview     mock board, no backend calls
+ */
+export function useGameSession({ initialCode = '', preview = false } = {}) {
+  // An explicit invite link always wins over the remembered one.
+  const resumeCode = useMemo(() => initialCode || readLastCode(), [initialCode])
+
+  const [phase, setPhase] = useState('name')  // name | live
+  const [code, setCode] = useState(resumeCode)
+  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const [uid, setUid] = useState(null)
+  const [game, setGame] = useState(null)
+  const [players, setPlayers] = useState([])
+  const [card, setCard] = useState([])
+  const [marked, setMarked] = useState(new Set([FREE_INDEX]))
+  /// Per-square dab counts {index: n}: the "3×" badge. Repeats are the point
+  /// engine; without this the tap that scores looks identical to a tap that does
+  /// nothing. LOCAL BY NECESSITY, exactly as on iOS: the server keeps extra_taps
+  /// as one scalar, so a rejoin seeds each marked square to 1.
+  const [taps, setTaps] = useState({})
+  /// Photos taken this game. Seeded from the server on join.
+  const [photoCount, setPhotoCount] = useState(0)
+  /// Realtime channel health (drives the safety-net poll below).
+  const [conn, setConn] = useState('CONNECTING')
+
+  const [sheet, setSheet] = useState(null)            // tapped cell index
+  /// Card draft: up to 6 squares guaranteed on, up to 4 promised off. Open from
+  /// the lobby, or from the board until your first dab.
+  const [draftWant, setDraftWant] = useState([])
+  const [draftAvoid, setDraftAvoid] = useState([])
+  const [draftOpen, setDraftOpen] = useState(false)
+  /// Serializes card publishes and the first mark: the LAST toggle's deal must
+  /// reach the server last, and a dab must never race past a pending publish.
+  const rpcChain = useRef(Promise.resolve())
+  const [snaps, setSnaps] = useState([])              // local My Snaps gallery
+  const fileRef = useRef(null)
+  const pendingSnap = useRef(null)
+  const [statsOpen, setStatsOpen] = useState(false)
+  const [won, setWon] = useState(false)
+  const [playersOpen, setPlayersOpen] = useState(false)
+  const [viewWinner, setViewWinner] = useState(null)   // winner entry whose card is on screen
+  const seenWinners = useRef(null)                     // seeded at join; auto-show fires once per NEW win
+  const [pulses, setPulses] = useState([])
+  const [liveOn, setLiveOn] = useState(() => localStorage.getItem('wpb-live') !== '0')
+  const session = useRef(null)
+  const pulseSeq = useRef(0)
+  const liveOnRef = useRef(liveOn)
+  useEffect(() => () => session.current?.stop?.(), [])
+  useEffect(() => { if (won) { chime(); buzz([0, 70, 50, 130]) } }, [won])
+  useEffect(() => { localStorage.setItem('wpb-live', liveOn ? '1' : '0') }, [liveOn])
+
+  // Preview mode: the polished board with mock data, no backend calls.
+  useEffect(() => {
+    if (!preview) return
+    setUid('me'); setName('You'); setGame(PREVIEW_GAME)
+    setCard(buildCard('preview', PREVIEW_TROPES.length)); setPlayers(PREVIEW_PLAYERS); setPhase('live')
+  }, [preview])
+
+  const tropes = game?.custom_tropes || []
+  const pattern = game?.pattern || 'line'
+  const playing = game?.status === 'playing'
+  const finished = game?.status === 'finished'
+  const winners = game?.winners || []
+  const myAway = squaresAway(marked, pattern)
+  const iWon = winners.some((w) => (w.user_id || '').toLowerCase() === (uid || '').toLowerCase())
+  // Public games: claim_bingo answers 'pending' and the server parks us in
+  // pending_winners until the host approves; derived, so a reject clears it too.
+  const iPending = !iWon && (game?.pending_winners || [])
+    .some((w) => (w.user_id || '').toLowerCase() === (uid || '').toLowerCase())
+  const oneAway = playing && !iWon && !won && myAway === 1
+  const me = players.find((p) => (p.user_id || '').toLowerCase() === (uid || '').toLowerCase())
+  /// The draft window: until your first dab (marked always holds FREE). Mirrors
+  /// the server: set_card only accepts a re-deal while `marked` is empty.
+  const canDraft = !game?.preview && !finished && marked.size <= 1
+
+  function toggleDraft(i, kind) {
+    if (!canDraft || !game) return
+    const inWant = draftWant.includes(i)
+    const inAvoid = draftAvoid.includes(i)
+    let w = draftWant.filter((x) => x !== i)
+    let a = draftAvoid.filter((x) => x !== i)
+    if (kind === 'want' && !inWant) {
+      if (draftWant.length >= WANT_CAP) return
+      w = [...w, i]
+    }
+    if (kind === 'avoid' && !inAvoid) {
+      if (draftAvoid.length >= effectiveAvoidCap(tropes.length)) return
+      a = [...a, i]
+    }
+    setDraftWant(w); setDraftAvoid(a)
+    try { localStorage.setItem(`wpb-draft-${game.id}`, JSON.stringify({ want: w, avoid: a })) } catch { /* ignore */ }
+    const c = buildCard(game.id, tropes.length, { want: w, avoid: a, fresh: true, seedKey: `${game.id}|${uid}` })
+    setCard(c)
+    // Re-publish in order; the server accepts it while un-marked (0016/0017).
+    rpcChain.current = rpcChain.current.then(() => storeCard(game.id, c)).catch(() => {})
+    buzz(14)
+  }
+
+  /// The local score, DERIVED from the board with the server's own formula:
+  ///   content squares (excl. FREE) + photos × 2 + extra taps
+  /// Only a fallback: `me.score` from the server always wins.
+  const localPts = useMemo(() => {
+    const dabs = [...marked].filter((x) => x !== FREE_INDEX).length
+    const repeats = Object.values(taps).reduce((sum, n) => sum + Math.max(0, n - 1), 0)
+    return { total: dabs + photoCount * 2 + repeats, dabs, snaps: photoCount, repeats }
+  }, [marked, taps, photoCount])
+  const myScore = me?.score ?? localPts.total
+  liveOnRef.current = liveOn
+  useEffect(() => { if (oneAway) buzz(25) }, [oneAway])
+
+  // Safety net for the worst seat in the house: one dropped channel on crowded
+  // apartment wifi used to leave a guest on "Waiting for the host" forever.
+  // Polls only while we're waiting for the game to move or the channel is
+  // unhealthy, and stops dead during healthy live play.
+  useEffect(() => {
+    if (phase !== 'live' || !game?.id || game.preview) return
+    const healthy = conn === 'SUBSCRIBED'
+    const settled = game.status === 'finished'
+    if (settled || (healthy && game.status === 'playing')) return
+    const id = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return
+      try {
+        const fresh = await fetchGame(game.id)
+        setGame((prev) => ({ ...prev, ...fresh }))
+        if (fresh.status !== 'waiting') setPlayers(await fetchPlayerStates(game.id))
+      } catch { /* offline; the next tick tries again */ }
+    }, 5000)
+    return () => clearInterval(id)
+  }, [phase, game?.id, game?.status, game?.preview, conn])
+
+  // Hold the screen on while the game is live (best-effort; drops on finish).
+  useEffect(() => {
+    if (!playing || !('wakeLock' in navigator)) return
+    let sentinel = null
+    let released = false
+    const acquire = async () => {
+      if (released || document.visibilityState !== 'visible') return
+      try {
+        sentinel = await navigator.wakeLock.request('screen')
+        sentinel.addEventListener('release', () => { sentinel = null })
+      } catch { /* denied, unsupported, or hidden; play on without it */ }
+    }
+    const onVisible = () => { if (document.visibilityState === 'visible' && !sentinel) acquire() }
+    acquire()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      released = true
+      document.removeEventListener('visibilitychange', onVisible)
+      sentinel?.release?.().catch(() => {})
+    }
+  }, [playing])
+  // Celebrate on the server's word too (host-approved claims, lost responses).
+  useEffect(() => { if (iWon) setWon(true) }, [iWon])
+
+  // The winning-card moment: when someone ELSE bingos, show the room their card.
+  useEffect(() => {
+    if (!seenWinners.current) return
+    for (const w of winners) {
+      const key = (w.user_id || '').toLowerCase()
+      if (seenWinners.current.has(key)) continue
+      seenWinners.current.add(key)
+      if (key !== (uid || '').toLowerCase() && Array.isArray(w.card) && w.card.length === 25) {
+        setViewWinner(w)
+        buzz([0, 60, 40, 60])
+      }
+    }
+  }, [winners, uid])
+
+  async function handleJoin() {
+    if (!code.trim() || !name.trim()) return
+    setBusy(true); setError('')
+    try {
+      const id = await ensureSession()
+      setUid(id)
+      localStorage.setItem(NAME_KEY, name.trim())
+      const joinCode = code.trim().toUpperCase()
+      const ps = await joinGame(joinCode, name.trim(), [])
+      localStorage.setItem(LAST_KEY, JSON.stringify({ code: joinCode, ts: Date.now(), gameId: ps.game_id }))
+      const g = await fetchGame(ps.game_id)
+      setGame(g)
+      // Wins that happened before we joined aren't news; don't replay them.
+      seenWinners.current = new Set((g.winners || []).map((w) => (w.user_id || '').toLowerCase()))
+      // Restore any persisted draft BEFORE dealing: the deal is deterministic per
+      // (game, player, draft), so a rejoin re-generates the exact drafted card.
+      let savedDraft = { want: [], avoid: [] }
+      try { savedDraft = { want: [], avoid: [], ...JSON.parse(localStorage.getItem(`wpb-draft-${g.id}`) || '{}') } } catch { /* ignore */ }
+      setDraftWant(savedDraft.want); setDraftAvoid(savedDraft.avoid)
+      const myCard = ps.card?.length === 25 ? ps.card : buildCard(g.id, (g.custom_tropes || []).length || 25,
+        { want: savedDraft.want, avoid: savedDraft.avoid, seedKey: `${g.id}|${id}` })
+      setCard(myCard)
+      storeCard(g.id, myCard) // publish once so others can peek from the leaderboard
+      // Rejoining must restore the board we already have: join_game returns the
+      // EXISTING row, marked and all. Leaving `marked` at {FREE} meant the next
+      // dab flushed that empty set over the server's copy. An hour of dabbing, gone.
+      setMarked(new Set([FREE_INDEX, ...(ps.marked || [])]))
+      setTaps(Object.fromEntries((ps.marked || []).map((i) => [i, 1])))
+      setPhotoCount(ps.photos_taken || 0)
+      setPlayers(await fetchPlayerStates(g.id))
+      session.current = subscribeGame(g.id, {
+        onGame: (row) => setGame((prev) => ({ ...prev, ...row })),
+        onPlayers: (payload) => {
+          // Splice the one changed row in by user_id instead of refetching the
+          // whole roster on every mark (big parties, mark bursts).
+          if (!payload || payload.eventType === 'DELETE' || !payload.new) {
+            fetchPlayerStates(g.id).then(setPlayers).catch(() => {})
+            return
+          }
+          const row = payload.new
+          setPlayers((prev) => {
+            const i = prev.findIndex((p) => p.user_id === row.user_id)
+            if (i === -1) return [...prev, row]
+            const next = prev.slice(); next[i] = { ...next[i], ...row }; return next
+          })
+        },
+        onPulse: (pl) => showPulse(pl),
+        onStatus: (status) => setConn(status),
+      })
+      setPhase('live')
+    } catch (e) {
+      // The morning after: join_game refuses a finished game. If the game is
+      // simply OVER, show them the night (RLS decides who's allowed to look).
+      if (/not_found|no rows|invalid/i.test(e?.message || '')) {
+        const done = await fetchFinishedGameByCode(code.trim().toUpperCase())
+        if (done) {
+          setGame(done)
+          seenWinners.current = new Set((done.winners || []).map((w) => (w.user_id || '').toLowerCase()))
+          setPlayers(await fetchPlayerStates(done.id).catch(() => []))
+          setPhase('live')   // `finished` renders Results, not the board
+          return
+        }
+      }
+      setError(humanize(e))
+    } finally { setBusy(false) }
+  }
+
+  function persistMark(nextSet) {
+    if (game?.preview) { if (!won && hasBingo(nextSet, pattern)) setWon(true); return }
+    const arr = [...nextSet].filter((x) => x !== FREE_INDEX).sort((a, b) => a - b)
+    // Ride the same chain as card publishes: the first mark seals the card.
+    rpcChain.current = rpcChain.current.then(() => markSquare(game.id, arr)).catch(() => {})
+    if (!iWon && !won && hasBingo(nextSet, pattern)) doClaim()
+  }
+
+  async function doClaim() {
+    try {
+      const res = await claimBingo(game.id, card.length === 25 ? card : null)
+      if (res?.status === 'won') setWon(true)
+    } catch { /* server rejects a non-win; ignore */ }
+  }
+
+  function interact(i, kind) {
+    buzz(kind === 'snap' ? 28 : 14)
+    session.current?.pulse?.({ userId: uid, name, squareIndex: i, text: tropes[card[i]]?.text, kind })
+    const already = marked.has(i)
+    setMarked((prev) => {
+      const next = new Set(prev)
+      if (!already) { next.add(i); persistMark(next) }
+      return next
+    })
+    // A snap proves the square happened but isn't a repeat.
+    setTaps((prev) => ({ ...prev, [i]: kind === 'snap' ? Math.max(1, prev[i] || 0) : (prev[i] || 0) + 1 }))
+    if (!game?.preview) {
+      if (kind === 'snap') recordSnap(game.id).catch(() => {})
+      else if (already) recordRepeat(game.id).catch(() => {})
+    }
+    if (kind === 'snap') setPhotoCount((n) => n + 1)
+    setSheet(null)
+  }
+
+  /// Peek at ANY player's card from the leaderboard. Card preference: winner
+  /// snapshot → server-published card (set_card) → local card (self).
+  function openPlayerCard(p) {
+    const k = (s) => (s || '').toLowerCase()
+    const win = winners.find((w) => k(w.user_id) === k(p.user_id))
+    const isSelf = k(p.user_id) === k(uid)
+    const cardArr = (Array.isArray(win?.card) && win.card.length === 25) ? win.card
+      : (Array.isArray(p.card) && p.card.length === 25) ? p.card
+      : (isSelf && card.length === 25) ? card : null
+    if (!cardArr) return
+    const markedArr = win?.marked
+      || (isSelf ? [...marked].filter((x) => x !== FREE_INDEX) : (p.marked || []))
+    const away = squaresAway(new Set([...markedArr, FREE_INDEX]), pattern)
+    const subtitle = win ? "got BINGO. Here's the winning card."
+      : away === 0 ? 'BINGO on the board' : `current card, ${away} to go`
+    setViewWinner({ name: isSelf ? 'You' : p.name, card: cardArr, marked: markedArr, subtitle, emoji: win ? '🏆' : '👀' })
+  }
+
+  /// A brief toast in the pulse stack: one place transient messages appear.
+  function toast(msg) {
+    const id = ++pulseSeq.current
+    setPulses((p) => [...p.slice(-2), { id, msg }])
+    setTimeout(() => setPulses((p) => p.filter((x) => x.id !== id)), 2600)
+  }
+
+  /// Leaving is a real action with a real consequence for the room.
+  async function handleHome() {
+    if (game?.preview || finished) { location.href = import.meta.env.BASE_URL; return }
+    if (!confirm('Leave this game? Your card is gone if you do.')) return
+    session.current?.stop?.()
+    localStorage.removeItem(LAST_KEY)   // don't resume a game we just walked out of
+    if (game?.id) await leaveGame(game.id)
+    location.href = import.meta.env.BASE_URL
+  }
+
+  async function share() {
+    const link = `${location.origin}${import.meta.env.BASE_URL}join/${game.code}`
+    const text = game.watching ? `Join my game. We're watching ${game.watching}.` : 'Join my game.'
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Watch Party Bingo', text, url: link })
+      } catch { /* the user dismissed the sheet; not an error */ }
+      return
+    }
+    // Desktop has no navigator.share: copy the LINK, and say so.
+    try {
+      await navigator.clipboard.writeText(link)
+      toast('🔗 Invite link copied')
+    } catch {
+      toast(`Code: ${game.code}`)
+    }
+  }
+
+  // A teammate just marked a square: names only, never the square.
+  function showPulse(pl) {
+    if (!liveOnRef.current) return
+    const who = pl?.name || 'Someone'
+    const verb = pl?.kind === 'snap' ? 'snapped' : 'dabbed'
+    const id = ++pulseSeq.current
+    setPulses((p) => [...p.slice(-2), { id, msg: `${who} ${verb}` }])
+    setTimeout(() => setPulses((p) => p.filter((x) => x.id !== id)), 3200)
+  }
+
+  // Snap = capture a photo, then mark + score. Preview has no camera.
+  function startSnap(i) {
+    setSheet(null)
+    if (game?.preview) { interact(i, 'snap'); return }
+    pendingSnap.current = { index: i, trope: tropes[card[i]]?.text }
+    fileRef.current?.click()
+  }
+  function onSnapFile(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    const pend = pendingSnap.current
+    pendingSnap.current = null
+    if (!file || !pend) return
+    const url = URL.createObjectURL(file)
+    setSnaps((s) => [{ id: url, url, trope: pend.trope }, ...s])
+    interact(pend.index, 'snap')
+    uploadSnap(game.id, uid, file, { squareIndex: pend.index, tropeText: pend.trope, name }).catch(() => {})
+  }
+
+  return {
+    // join gate
+    phase, code, setCode, name, setName, busy, error, handleJoin,
+    // game state
+    uid, game, players, card, marked, taps, tropes, pattern, playing, finished, winners, me,
+    myAway, myScore, localPts, iWon, iPending, oneAway, won, conn, pulses,
+    // draft
+    canDraft, draftWant, draftAvoid, draftOpen, setDraftOpen, toggleDraft,
+    wantCap: WANT_CAP, avoidCap: effectiveAvoidCap(tropes.length),
+    // sheets
+    sheet, setSheet, statsOpen, setStatsOpen, playersOpen, setPlayersOpen, viewWinner, setViewWinner,
+    snaps, liveOn, setLiveOn,
+    // actions
+    interact, startSnap, onSnapFile, fileRef, openPlayerCard, handleHome, share, toast,
+  }
+}
