@@ -12,6 +12,7 @@ import {
 } from '../lib/supabase'
 import { buildCard, hasBingo, squaresAway, FREE_INDEX, WANT_CAP, effectiveAvoidCap } from '../lib/bingo'
 import { buzz, chime, humanize } from '../lib/game'
+import { startGame as rpcStartGame, endGame as rpcEndGame, approveWinner as rpcApprove, rejectWinner as rpcReject } from '../lib/host'
 import { PREVIEW_GAME, PREVIEW_PLAYERS, PREVIEW_TROPES } from './previewData'
 
 export const NAME_KEY = 'wpb-player-name'
@@ -21,12 +22,17 @@ export const LAST_KEY = 'wpb-last-game'
 /// length of an evening. Come back on Saturday and you get the front door.
 const LAST_TTL_MS = 12 * 60 * 60 * 1000
 
-/** The game you were in tonight: { code, gameId } or null. */
+/** The game you were in tonight: { code, gameId, host } or null. */
 export function readLastGame() {
   try {
-    const { code, ts, gameId } = JSON.parse(localStorage.getItem(LAST_KEY) || '{}')
-    return code && Date.now() - ts < LAST_TTL_MS ? { code, gameId: gameId || null } : null
+    const { code, ts, gameId, host } = JSON.parse(localStorage.getItem(LAST_KEY) || '{}')
+    return code && Date.now() - ts < LAST_TTL_MS ? { code, gameId: gameId || null, host: !!host } : null
   } catch { return null }
+}
+
+/** Remember tonight's game (the host flag lets a host's reload walk straight back in). */
+export function writeLastGame({ code, gameId, host = false }) {
+  try { localStorage.setItem(LAST_KEY, JSON.stringify({ code, ts: Date.now(), gameId, host })) } catch { /* full */ }
 }
 export const readLastCode = () => readLastGame()?.code || ''
 
@@ -34,8 +40,10 @@ export const readLastCode = () => readLastGame()?.code || ''
  * @param {object} opts
  * @param {string} opts.initialCode  code from the URL (/join/:code or ?code=)
  * @param {boolean} opts.preview     mock board, no backend calls
+ * @param {boolean} opts.autoJoin    skip the name gate (the host arriving from setup,
+ *                                   or a host reloading their own room)
  */
-export function useGameSession({ initialCode = '', preview = false } = {}) {
+export function useGameSession({ initialCode = '', preview = false, autoJoin = false } = {}) {
   // An explicit invite link always wins over the remembered one.
   const resumeCode = useMemo(() => initialCode || readLastCode(), [initialCode])
 
@@ -212,8 +220,8 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
       localStorage.setItem(NAME_KEY, name.trim())
       const joinCode = code.trim().toUpperCase()
       const ps = await joinGame(joinCode, name.trim(), [])
-      localStorage.setItem(LAST_KEY, JSON.stringify({ code: joinCode, ts: Date.now(), gameId: ps.game_id }))
       const g = await fetchGame(ps.game_id)
+      writeLastGame({ code: joinCode, gameId: ps.game_id, host: (g.host_id || '').toLowerCase() === (id || '').toLowerCase() })
       setGame(g)
       // Wins that happened before we joined aren't news; don't replay them.
       seenWinners.current = new Set((g.winners || []).map((w) => (w.user_id || '').toLowerCase()))
@@ -268,6 +276,43 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
       }
       setError(humanize(e))
     } finally { setBusy(false) }
+  }
+
+  // The host lands here straight from setup (their seat already exists:
+  // join_game hands back the existing row), so there's no name gate to show.
+  const autoJoined = useRef(false)
+  useEffect(() => {
+    if (!autoJoin || preview || autoJoined.current || !code.trim() || !name.trim()) return
+    autoJoined.current = true
+    handleJoin()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoJoin, preview])
+
+  // MARK: Host controls (iOS LiveGameModel startGame/approve/reject/endGame).
+  // Each RPC returns the fresh games row; apply it at once so the host never
+  // waits on the realtime echo, and everyone else gets it from the channel.
+  const isHost = !!game && !game.preview && !!uid && (game.host_id || '').toLowerCase() === uid.toLowerCase()
+  const [hostBusy, setHostBusy] = useState(false)
+  async function hostAction(fn, ...args) {
+    if (!isHost || hostBusy) return
+    setHostBusy(true)
+    try {
+      const row = await fn(game.id, ...args)
+      if (row?.id) setGame((prev) => ({ ...prev, ...row }))
+      if (row?.status && row.status !== 'waiting') fetchPlayerStates(game.id).then(setPlayers).catch(() => {})
+    } catch (e) {
+      toast(e?.message || 'Something went wrong. Try again.')
+    } finally { setHostBusy(false) }
+  }
+  const startGame = () => hostAction(rpcStartGame)
+  const endGame = () => hostAction(rpcEndGame)
+  const approveWinner = (userId) => hostAction(rpcApprove, userId)
+  const rejectWinner = (userId) => hostAction(rpcReject, userId)
+
+  /// Copy the invite link (the lobby's second button; share() is the first).
+  async function copyLink() {
+    const link = `${location.origin}${import.meta.env.BASE_URL}join/${game.code}`
+    try { await navigator.clipboard.writeText(link); toast('🔗 Invite link copied') } catch { toast(`Code: ${game.code}`) }
   }
 
   function persistMark(nextSet) {
@@ -332,7 +377,10 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
   /// Leaving is a real action with a real consequence for the room.
   async function handleHome() {
     if (game?.preview || finished) { location.href = import.meta.env.BASE_URL; return }
-    if (!confirm('Leave this game? Your card is gone if you do.')) return
+    const ask = isHost
+      ? 'Leave this game? Your card is gone, and the next player in becomes the host.'
+      : 'Leave this game? Your card is gone if you do.'
+    if (!confirm(ask)) return
     session.current?.stop?.()
     localStorage.removeItem(LAST_KEY)   // don't resume a game we just walked out of
     if (game?.id) await leaveGame(game.id)
@@ -399,6 +447,8 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
     sheet, setSheet, statsOpen, setStatsOpen, playersOpen, setPlayersOpen, viewWinner, setViewWinner,
     snaps, liveOn, setLiveOn,
     // actions
-    interact, startSnap, onSnapFile, fileRef, openPlayerCard, handleHome, share, toast,
+    interact, startSnap, onSnapFile, fileRef, openPlayerCard, handleHome, share, toast, copyLink,
+    // host
+    isHost, hostBusy, startGame, endGame, approveWinner, rejectWinner,
   }
 }

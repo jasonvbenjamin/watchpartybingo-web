@@ -4,8 +4,20 @@ import ThemedRoom from '../components/ThemedRoom'
 import { Link } from '../router'
 import { paths } from '../routes'
 
-export default function Join({ s }) {
+export default function Join({ s, entering = false }) {
   const { code, setCode, name, setName, busy, error, handleJoin } = s
+  if (entering) {
+    // The host's own room: no gate, just a beat while the seat comes back.
+    return (
+      <ThemedRoom className="screen">
+        <div className="wrap"><div className="center">
+          <p className="brand-text">Watch Party Bingo</p>
+          <h1>Opening your room</h1>
+          <p className="dim">Room {code}. One sec.</p>
+        </div></div>
+      </ThemedRoom>
+    )
+  }
   return (
     <ThemedRoom className="screen">
       <div className="wrap"><div className="center">
