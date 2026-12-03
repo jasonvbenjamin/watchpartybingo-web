@@ -69,7 +69,7 @@ export function packSlugForTheme(theme) {
 /**
  * A finished game you were in:
  * { gameId, code, title, watching, showRef, packSlug, pattern, playedAt (ms),
- *   won, place (1-based or null), score, marked, photos, extraTaps, players, winnerNames[] }
+ *   won, place (1-based or null), score, marked, photos, extraTaps, players, winners: [{ id, name }] }
  */
 export const readGames = () => {
   const list = read(GAMES_KEY, [])

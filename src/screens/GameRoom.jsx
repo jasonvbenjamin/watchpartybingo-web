@@ -47,7 +47,7 @@ export default function GameRoom({ s }) {
         <div className="win-banner">
           🎉 BINGO{myRank >= 0 ? `, ${ordinal(myRank)} to bingo` : ''}. That spot is locked 🔒. Kick back, the show&apos;s not over.
           <div style={{ marginTop: 8 }}>
-            <ShareWinButton compact card={card} tropes={tropes} marked={marked} pattern={s.pattern} theme={theme}
+            <ShareWinButton compact kind="primary" card={card} tropes={tropes} marked={marked} pattern={s.pattern} theme={theme}
               playerName={s.name || s.me?.name} showName={game?.watching || game?.show_ref?.name || 'Watch Party Bingo'}
               stats={{ marked: [...marked].filter((x) => x !== FREE_INDEX).length,
                 extraTaps: s.me?.extra_taps ?? s.localPts.repeats, points: myScore }} />

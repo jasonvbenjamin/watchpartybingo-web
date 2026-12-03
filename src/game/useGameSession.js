@@ -206,7 +206,7 @@ export function useGameSession({ initialCode = '', preview = false } = {}) {
       score: me?.score ?? localPts.total,
       marked: (me?.marked?.length ?? localPts.dabs) || 0,
       photos: me?.photos_taken ?? localPts.snaps, extraTaps: me?.extra_taps ?? localPts.repeats,
-      players: players.length, winnerNames: winners.map((w) => w.name).filter(Boolean),
+      players: players.length, winners: winners.map((w) => ({ id: w.user_id, name: w.name })),
     })
     if (isNew && showName) recordRecentShow(game.show_ref?.name ? game.show_ref : showName, packSlug)
   }, [finished, game?.id, uid, me?.score, players.length, winners.length]) // eslint-disable-line react-hooks/exhaustive-deps

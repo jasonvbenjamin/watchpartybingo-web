@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { renderWinCard, shareWinCard } from '../../lib/winCard'
 import '../../styles/results.css'
 
-export default function ShareWinButton({ card, tropes, marked, pattern, theme, playerName, showName, stats, className = '', compact = false }) {
+export default function ShareWinButton({ card, tropes, marked, pattern, theme, playerName, showName, stats, className = '', compact = false, kind = 'gold' }) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   if (!Array.isArray(card) || card.length !== 25) return null
@@ -23,7 +23,7 @@ export default function ShareWinButton({ card, tropes, marked, pattern, theme, p
   }
   return (
     <span className={`share-win ${compact ? 'share-win--compact' : ''} ${className}`}>
-      <button type="button" className="btn2 btn2--gold btn2--md share-win__btn" onClick={go} disabled={busy}>
+      <button type="button" className={`btn2 btn2--${kind} btn2--md share-win__btn`} onClick={go} disabled={busy}>
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
           <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" stroke="currentColor" strokeWidth="2.3"
             strokeLinecap="round" strokeLinejoin="round" fill="none" />

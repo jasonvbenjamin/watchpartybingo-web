@@ -22,6 +22,7 @@ import RoundIconButton from '../components/RoundIconButton'
 import Button from '../components/Button'
 import SiteFooter from '../components/SiteFooter'
 import AppStoreMention from '../components/AppStoreMention'
+import PlayItAgainSheet from '../components/profile/PlayItAgainSheet'
 
 export default function Home() {
   const navigate = useNavigate()
@@ -29,6 +30,7 @@ export default function Home() {
   const [category, setCategory] = useState(null)
   const [code, setCode] = useState('')
   const [last] = useState(readLastGame)
+  const [replayOpen, setReplayOpen] = useState(false)
 
   const submitJoin = (e) => {
     e?.preventDefault()
@@ -42,12 +44,20 @@ export default function Home() {
       <main className="wrap home__wrap">
         <div className="home__top">
           <OnAirTag />
+          <span className="home__top-actions">
+          <RoundIconButton label="Play it again" onClick={() => setReplayOpen(true)}>
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+              <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4.5H8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            </svg>
+          </RoundIconButton>
           <RoundIconButton label="Profile" to={paths.profile()}>
             <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
               <circle cx="12" cy="8" r="4.2" fill="currentColor" />
               <path d="M3.8 21c.6-4.4 4-7 8.2-7s7.6 2.6 8.2 7z" fill="currentColor" />
             </svg>
           </RoundIconButton>
+          </span>
         </div>
 
         <header className="home__masthead">
@@ -132,6 +142,7 @@ export default function Home() {
         <p className="sponsor">Free to play thanks to your friends at MatchMyLogic.com</p>
       </main>
       <SiteFooter />
+      {replayOpen && <PlayItAgainSheet onClose={() => setReplayOpen(false)} />}
     </ThemedRoom>
   )
 }

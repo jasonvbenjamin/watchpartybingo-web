@@ -10,7 +10,8 @@ import { paths } from './routes'
 import Home from './screens/Home'
 import JoinRoute from './screens/JoinRoute'
 import PackPreview from './screens/PackPreview'
-import { HostSearch, HostSetup, Solo, CustomCard, Templates, Profile, GameById } from './screens/stubs'
+import { HostSearch, HostSetup, Solo, CustomCard, Templates, GameById } from './screens/stubs'
+import Profile from './screens/Profile'
 
 const ROUTES = [
   { path: '/', element: <HomeOrJoin /> },
