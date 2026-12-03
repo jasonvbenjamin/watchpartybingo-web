@@ -11,8 +11,10 @@ import {
   markSquare, claimBingo, subscribeGame, recordSnap, recordRepeat, uploadSnap,
 } from '../lib/supabase'
 import { buildCard, hasBingo, squaresAway, FREE_INDEX, WANT_CAP, effectiveAvoidCap } from '../lib/bingo'
-import { buzz, chime, humanize } from '../lib/game'
-import { startGame as rpcStartGame, endGame as rpcEndGame, approveWinner as rpcApprove, rejectWinner as rpcReject } from '../lib/host'
+import { buzz, chime, humanize, roomPrize } from '../lib/game'
+import { startGame as rpcStartGame, endGame as rpcEndGame, approveWinner as rpcApprove, rejectWinner as rpcReject, createRematch } from '../lib/host'
+import { useNavigate } from '../router'
+import { paths } from '../routes'
 import { PREVIEW_GAME, PREVIEW_PLAYERS, PREVIEW_TROPES } from './previewData'
 import { ContentFilter, isBlockedFor } from '../lib/safety'
 import { recordGame, recordRecentShow, packSlugForTheme } from '../lib/profile'
@@ -46,6 +48,7 @@ export const readLastCode = () => readLastGame()?.code || ''
  *                                   or a host reloading their own room)
  */
 export function useGameSession({ initialCode = '', preview = false, autoJoin = false } = {}) {
+  const navigate = useNavigate()
   // An explicit invite link always wins over the remembered one.
   const resumeCode = useMemo(() => initialCode || readLastCode(), [initialCode])
 
@@ -176,6 +179,25 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     }, 5000)
     return () => clearInterval(id)
   }, [phase, game?.id, game?.status, game?.preview, conn])
+
+  // Run it back: on the wrap screen, the next round arrives as games.next_code.
+  // Realtime brings it when the channel is up; otherwise (a dropped channel, or
+  // last night's link, which never subscribes) check now and then. Visible tabs
+  // only, and not forever: a round that hasn't started in 45 minutes won't.
+  const mountedAt = useRef(Date.now())
+  useEffect(() => {
+    if (phase !== 'live' || !game?.id || game.preview || game.status !== 'finished' || game.next_code) return
+    if (conn === 'SUBSCRIBED') return
+    const id = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - mountedAt.current > 45 * 60 * 1000) { clearInterval(id); return }
+      try {
+        const fresh = await fetchGame(game.id)
+        if (fresh?.next_code) setGame((prev) => ({ ...prev, ...fresh }))
+      } catch { /* offline; try again next tick */ }
+    }, 6000)
+    return () => clearInterval(id)
+  }, [phase, game?.id, game?.status, game?.preview, game?.next_code, conn])
 
   // Hold the screen on while the game is live (best-effort; drops on finish).
   useEffect(() => {
@@ -336,6 +358,37 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
   const approveWinner = (userId) => hostAction(rpcApprove, userId)
   const rejectWinner = (userId) => hostAction(rpcReject, userId)
 
+  /// The room's prize: the games row for everyone, the host's own copy as a fallback.
+  const prize = roomPrize(game, isHost)
+
+  /// "Run it back": the host mints round 2 with everything the same, points this
+  /// game at it, and walks into the new lobby exactly as a fresh create does.
+  const [rematchBusy, setRematchBusy] = useState(false)
+  const [rematchError, setRematchError] = useState('')
+  async function runItBack() {
+    if (!isHost || !finished || rematchBusy || !game?.id) return
+    setRematchBusy(true); setRematchError('')
+    try {
+      const hostName = (me?.name || name || localStorage.getItem(NAME_KEY) || '').trim()
+      const row = await createRematch(game, { hostName, prize })
+      if (hostName) localStorage.setItem(NAME_KEY, hostName)
+      writeLastGame({ code: row.code, gameId: row.id, host: true })
+      navigate(paths.join(row.code), { replace: true, state: { autoJoin: true } })
+    } catch {
+      setRematchError("Couldn't start the next round. Try again.")
+      setRematchBusy(false)
+    }
+  }
+
+  /// Everyone else: hop into the next round with the same name, no gate.
+  function jumpIn() {
+    const next = (game?.next_code || '').trim().toUpperCase()
+    if (!next) return
+    const sameName = (me?.name || name || '').trim()
+    if (sameName) { try { localStorage.setItem(NAME_KEY, sameName) } catch { /* full */ } }
+    navigate(paths.join(next), { state: { autoJoin: true, jumpIn: true } })
+  }
+
   /// Copy the invite link (the lobby's second button; share() is the first).
   async function copyLink() {
     const link = `${location.origin}${import.meta.env.BASE_URL}join/${game.code}`
@@ -374,6 +427,21 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     }
     if (kind === 'snap') setPhotoCount((n) => n + 1)
     setSheet(null)
+  }
+
+  /// Hold a square (or right-click it) to undo a dab: iOS LiveGameModel.unmarkSquare.
+  /// The square comes off the board and its local count clears; the full set
+  /// goes to the server on the same chain as every mark. FREE never comes off.
+  function unmark(i) {
+    if (!playing || i === FREE_INDEX || !marked.has(i)) return
+    buzz(10)
+    const next = new Set(marked)
+    next.delete(i)
+    setMarked(next)
+    setTaps((prev) => { const t = { ...prev }; delete t[i]; return t })
+    if (game?.preview) return
+    const arr = [...next].filter((x) => x !== FREE_INDEX).sort((a, b) => a - b)
+    rpcChain.current = rpcChain.current.then(() => markSquare(game.id, arr)).catch(() => {})
   }
 
   /// Peek at ANY player's card from the leaderboard. Card preference: winner
@@ -476,8 +544,10 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     sheet, setSheet, statsOpen, setStatsOpen, playersOpen, setPlayersOpen, viewWinner, setViewWinner,
     snaps, liveOn, setLiveOn,
     // actions
-    interact, startSnap, onSnapFile, fileRef, openPlayerCard, handleHome, share, toast, copyLink,
+    interact, unmark, startSnap, onSnapFile, fileRef, openPlayerCard, handleHome, share, toast, copyLink,
     // host
     isHost, hostBusy, startGame, endGame, approveWinner, rejectWinner,
+    // prize + run it back
+    prize, runItBack, rematchBusy, rematchError, jumpIn,
   }
 }

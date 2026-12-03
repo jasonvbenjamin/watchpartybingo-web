@@ -10,7 +10,7 @@ import { useParams, useSearchParams, useNavigate, useLocation } from '../router'
 import { paths } from '../routes'
 import { themeForGenre } from '../lib/theme'
 import { FREE_INDEX } from '../lib/bingo'
-import { buzz } from '../lib/game'
+import { buzz, ptsLabel, pointsWord } from '../lib/game'
 import {
   dealCard, newGameId, checkWin, winningIndices, squaresRemaining, progressValue, scoreStats, patternOf,
 } from '../lib/engine'
@@ -24,6 +24,8 @@ import Board from '../components/Board'
 import Button from '../components/Button'
 import { Modal } from '../components/Sheet'
 import TileSheet from '../components/game/TileSheet'
+import HowItWorks from '../components/game/HowItWorks'
+import { useHoldToUndo } from '../components/useHoldToUndo'
 import { PatternGlyph } from '../components/solo/PatternGlyph'
 import WinCelebration from '../components/solo/WinCelebration'
 import SnapAlbum from '../components/solo/SnapAlbum'
@@ -196,25 +198,7 @@ function SoloGame({ slug, genre, config, theme }) {
   }
 
   // Hold a square to clear it (iOS long-press), or right click on a computer.
-  const press = useRef({ timer: null, fired: false, x: 0, y: 0 })
-  const tileIndex = (target) => {
-    const el = target.closest?.('.tile')
-    return el?.parentElement ? [...el.parentElement.children].indexOf(el) : -1
-  }
-  const onPointerDown = (e) => {
-    const i = tileIndex(e.target)
-    if (i < 0) return
-    press.current.fired = false
-    press.current.x = e.clientX; press.current.y = e.clientY
-    clearTimeout(press.current.timer)
-    press.current.timer = setTimeout(() => {
-      if (marked.has(i)) { press.current.fired = true; unmark(i) }
-    }, 500)
-  }
-  const cancelPress = () => clearTimeout(press.current.timer)
-  const onPointerMove = (e) => {
-    if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 10) cancelPress()
-  }
+  const holdProps = useHoldToUndo({ isMarked: (i) => marked.has(i), onUndo: unmark })
 
   const t = active != null ? s.card[active] : -1
   const activeTrope = t >= 0 && t < tropes.length ? tropes[t] : null
@@ -232,16 +216,8 @@ function SoloGame({ slug, genre, config, theme }) {
           <button type="button" className="solo__circle" aria-label="New card" onClick={() => { buzz(6); restart() }}>↻</button>
         </header>
 
-        <div className="solo__board"
-          onPointerDown={onPointerDown} onPointerUp={cancelPress} onPointerCancel={cancelPress}
-          onPointerLeave={cancelPress} onPointerMove={onPointerMove}
-          onClickCapture={(e) => { if (press.current.fired) { e.stopPropagation(); e.preventDefault(); press.current.fired = false } }}
-          onContextMenu={(e) => {
-            const i = tileIndex(e.target)
-            if (i < 0) return
-            e.preventDefault()
-            if (!press.current.fired) unmark(i)
-          }}>
+        <HowItWorks />
+        <div className="solo__board" {...holdProps}>
           <Board card={s.card} tropes={tropes} marked={marked} taps={s.taps} winning={winning}
             styleId={theme.styleId} onTap={(i) => setActive(i)} />
         </div>
@@ -250,7 +226,7 @@ function SoloGame({ slug, genre, config, theme }) {
 
         <div className="solo__footer" role="status" aria-live="polite">
           <div className="solo__footer-row">
-            <span className="solo__pts">★ {stats.points} pts</span>
+            <span className="solo__pts">★ {ptsLabel(stats.points)}</span>
             <span className="solo__left">
               {remaining === 0 ? 'BINGO' : `${remaining} ${remaining === 1 ? 'square' : 'squares'} to ${pattern.name}`}
             </span>
@@ -281,7 +257,7 @@ function SoloGame({ slug, genre, config, theme }) {
       {album && (
         <Modal onClose={() => leave(false)} label="Your snaps" className="solo-wrap-album">
           <h2>Nice night</h2>
-          <p className="dim">{stats.points} points on {genre.name}.</p>
+          <p className="dim">{stats.points} {pointsWord(stats.points)} on {genre.name}.</p>
           <SnapAlbum snaps={s.snaps} />
           <Button block onClick={() => leave(false)}>Done</Button>
         </Modal>

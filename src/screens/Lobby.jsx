@@ -15,7 +15,7 @@ export default function Lobby({ s }) {
   const theme = themeForPayload(game?.theme, game?.watching)
   const pack = PACK_TOKENS.find((p) => p.slug === theme.styleId)
   const show = game?.show_ref?.name ? game.show_ref : null
-  const prize = isHost ? readPrize(game?.id) : null
+  const prize = s.prize
   const hostId = (game?.host_id || '').toLowerCase()
   const roster = [...players].sort((a, b) => ((b.user_id || '').toLowerCase() === hostId) - ((a.user_id || '').toLowerCase() === hostId))
   const { displayName } = useSafety()
@@ -105,9 +105,4 @@ export default function Lobby({ s }) {
       )}
     </div>
   )
-}
-
-function readPrize(gameId) {
-  if (!gameId) return null
-  try { return localStorage.getItem(`wpb-prize-${gameId}`) } catch { return null }
 }

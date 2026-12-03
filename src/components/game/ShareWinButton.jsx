@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { renderWinCard, shareWinCard } from '../../lib/winCard'
 import '../../styles/results.css'
 
-export default function ShareWinButton({ card, tropes, marked, pattern, theme, playerName, showName, stats, className = '', compact = false, kind = 'gold' }) {
+export default function ShareWinButton({ card, tropes, marked, pattern, theme, playerName, showName, stats, award = null, className = '', compact = false, kind = 'gold' }) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   if (!Array.isArray(card) || card.length !== 25) return null
@@ -14,7 +14,7 @@ export default function ShareWinButton({ card, tropes, marked, pattern, theme, p
     if (busy) return
     setBusy(true); setNote('')
     try {
-      const blob = await renderWinCard({ card, tropes, marked, pattern, theme, playerName, showName, stats })
+      const blob = await renderWinCard({ card, tropes, marked, pattern, theme, playerName, showName, stats, award })
       const how = await shareWinCard(blob, showName)
       if (how === 'downloaded') setNote('Saved your card')
     } catch {

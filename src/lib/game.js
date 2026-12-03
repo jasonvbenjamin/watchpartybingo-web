@@ -65,3 +65,18 @@ export function chime() {
 /** prefers-reduced-motion, read live. */
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** "1 pt", "2 pts": the short form, wherever a score sits in a row. */
+export const ptsLabel = (n) => `${n ?? 0} ${(n ?? 0) === 1 ? 'pt' : 'pts'}`
+/** "1 point", "2 points": the long form, for sentences and labels. */
+export const pointsWord = (n) => ((n ?? 0) === 1 ? 'point' : 'points')
+
+/** The room's prize: the games row for everyone; before the column exists (or
+ *  if set_game_prize failed) the host still sees the one they typed, kept on
+ *  this device as wpb-prize-<id>. Null when there's no prize. */
+export function roomPrize(game, isHost = false) {
+  const fromRow = typeof game?.prize === 'string' ? game.prize.trim() : ''
+  if (fromRow) return fromRow
+  if (!isHost || !game?.id) return null
+  try { return (localStorage.getItem(`wpb-prize-${game.id}`) || '').trim() || null } catch { return null }
+}

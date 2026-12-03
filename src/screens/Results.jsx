@@ -3,11 +3,14 @@
 // winning cards, your shareable win card if you got one, and the night's album:
 // every photo the room took (RLS lets a member read the whole game's snaps).
 // Blocked players read "Blocked player" and their photos never show here.
+// Everyone leaves with an award (lib/awards), the prize goes to its winner, and
+// the host can "Run it back" into round 2 while the room gets a "Jump in" card.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { fetchGameSnaps, signSnapUrls } from '../lib/supabase'
 import { FREE_INDEX, squaresAway } from '../lib/bingo'
-import { compareStandings } from '../lib/game'
+import { compareStandings, ptsLabel } from '../lib/game'
+import { computeAwards } from '../lib/awards'
 import { themeForPayload } from '../lib/theme'
 import { useSafety, SafetyButton, useSafetyContextMenu } from '../components/safety/Safety'
 import ShareWinButton from '../components/game/ShareWinButton'
@@ -18,7 +21,7 @@ import '../styles/results.css'
 const rankBadge = (idx, win) => (win === 0 ? '🏆' : win === 1 ? '🥈' : win === 2 ? '🥉' : `${idx + 1}.`)
 
 export default function Results({ s }) {
-  const { game, players, winners, pattern, uid } = s
+  const { game, players, winners, pattern, uid, prize } = s
   const { displayName, isBlocked, openSnap } = useSafety()
   const rowMenu = useSafetyContextMenu()
   const gameId = game?.id
@@ -45,6 +48,11 @@ export default function Results({ s }) {
     .map((p) => ({ p, win: winRank(p.user_id), score: p.score ?? 0, away: squaresAway(p.marked || [], pattern) }))
     .sort(compareStandings)
 
+  const awards = useMemo(() => computeAwards({ players, winners, pattern, tropes: s.tropes }),
+    [players, winners, pattern, s.tropes])
+  const myAward = awards.get(key(uid)) || null
+  const nextCode = game?.next_code || null
+
   const myWin = winRank(uid)
   const me = s.me
   const firstWinner = winners[0]
@@ -61,6 +69,14 @@ export default function Results({ s }) {
             ? 'No bingos this round. The TV won this one.'
             : `${key(firstWinner?.user_id) === key(uid) ? 'You were' : `${displayName(firstWinner?.user_id, firstWinner?.name)} was`} first to bingo${watching ? ` on ${watching}` : ''}.`}
         </div>
+        {prize && (
+          <div className="results__prize">
+            <span aria-hidden="true">🏆</span>
+            <span>{winners.length > 0
+              ? `${displayName(firstWinner?.user_id, firstWinner?.name)} wins: ${prize}`
+              : `Nobody claimed it tonight: ${prize}`}</span>
+          </div>
+        )}
         {myWin >= 0 && s.card?.length === 25 && (
           <ShareWinButton className="results__share" card={s.card} tropes={s.tropes} marked={s.marked} pattern={pattern}
             theme={theme} playerName={s.name || me?.name} showName={showName}
@@ -68,9 +84,27 @@ export default function Results({ s }) {
               marked: [...s.marked].filter((x) => x !== FREE_INDEX).length,
               extraTaps: me?.extra_taps ?? s.localPts.repeats,
               points: s.myScore,
-            }} />
+            }}
+            award={myAward} />
         )}
       </div>
+
+      {nextCode ? (
+        <div className="next-round" role="status">
+          <div className="next-round__text">
+            <strong>Next round is starting</strong>
+            <span className="dim tiny">Room {nextCode}</span>
+          </div>
+          <Button kind="gold" onClick={s.jumpIn} icon="▶">Jump in</Button>
+        </div>
+      ) : s.isHost && (
+        <div className="run-back">
+          <Button block onClick={s.runItBack} disabled={s.rematchBusy} icon="↻">
+            {s.rematchBusy ? 'Setting up round 2…' : 'Run it back'}
+          </Button>
+          {s.rematchError && <p className="form-error" role="alert">{s.rematchError}</p>}
+        </div>
+      )}
 
       <div className="dim tiny results__label">Final standings</div>
       <div className="winner-list">
@@ -89,8 +123,16 @@ export default function Results({ s }) {
               {...rowMenu(p.user_id, p.name)}>
               <div className="rank">{rankBadge(idx, win)}</div>
               <div className="avatar">{(shown || '?')[0].toUpperCase()}</div>
-              <div className="grow" style={self ? { fontWeight: 800 } : undefined}>{shown}</div>
-              <div className="away">{score} pts</div>
+              <div className="grow">
+                <div className="winner-row__name" style={self ? { fontWeight: 800 } : undefined}>{shown}</div>
+                {awards.get(key(p.user_id)) && (
+                  <div className="award">
+                    <span className="award__title"><span aria-hidden="true">{awards.get(key(p.user_id)).emoji}</span> {awards.get(key(p.user_id)).title}</span>
+                    <span className="award__line">{awards.get(key(p.user_id)).line}</span>
+                  </div>
+                )}
+              </div>
+              <div className="away">{ptsLabel(score)}</div>
               {hasCard && <span className="results__card-icon" aria-hidden="true">▦</span>}
               <SafetyButton userId={p.user_id} name={p.name} />
             </div>

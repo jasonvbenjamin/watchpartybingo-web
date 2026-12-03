@@ -14,7 +14,7 @@ import { getGenre } from '../lib/genres'
 import { themeForGenre } from '../lib/theme'
 import { ContentFilter } from '../lib/safety'
 import { getCustomCard, cardToGenre } from '../lib/customCards'
-import { createGame } from '../lib/host'
+import { createGame, setGamePrize } from '../lib/host'
 import { readStagedShow, recordShow, searchShows, isMovie, showSubtitle, showKey } from '../lib/shows'
 import { NAME_KEY, writeLastGame } from '../game/useGameSession'
 import ThemedRoom from '../components/ThemedRoom'
@@ -116,7 +116,12 @@ export default function HostSetup() {
       const row = await createGame({ genre, pattern, maxPlayers, watching: resolvedWatching, showRef: show, hostName: trimmedName })
       localStorage.setItem(NAME_KEY, trimmedName)
       writeLastGame({ code: row.code, gameId: row.id, host: true })
-      if (prize.trim()) { try { localStorage.setItem(`wpb-prize-${row.id}`, prize.trim()) } catch { /* full */ } }
+      if (prize.trim()) {
+        // Kept on this device too, so the host still sees it if the server
+        // can't take it yet; set_game_prize shares it with the whole room.
+        try { localStorage.setItem(`wpb-prize-${row.id}`, prize.trim()) } catch { /* full */ }
+        setGamePrize(row.id, prize.trim())
+      }
       if (show) recordShow(show, genre.slug)
       navigate(paths.join(row.code), { replace: true, state: { autoJoin: true } })
     } catch (e) {

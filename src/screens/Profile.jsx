@@ -17,7 +17,7 @@ import PlayItAgainSheet, { ShowThumb, replayPath } from '../components/profile/P
 import GameRecapSheet, { StatTile } from '../components/profile/GameRecapSheet'
 import { NAME_KEY } from '../game/useGameSession'
 import { useBlockList } from '../lib/safety'
-import { prettyPattern } from '../lib/game'
+import { prettyPattern, ptsLabel, pointsWord } from '../lib/game'
 import { readSoloHistory, clearSoloHistory } from '../lib/history'
 import {
   readGames, readRecentShows, profileStats, nightsCaption, useProfileVersion,
@@ -202,7 +202,7 @@ function GameRow({ row, onOpen }) {
   if (game.playedAt) sub.push(shortDate(game.playedAt))
   return (
     <button type="button" className="game-row" onClick={onOpen}
-      aria-label={`${title}, ${solo ? 'solo, ' : ''}${game.won ? 'won' : 'played'}, ${game.score ?? 0} points`}>
+      aria-label={`${title}, ${solo ? 'solo, ' : ''}${game.won ? 'won' : 'played'}, ${game.score ?? 0} ${pointsWord(game.score)}`}>
       {solo
         ? <span className="show-thumb" style={{ width: 44, height: 60 }} aria-hidden="true"><span className="show-thumb__emoji" style={{ fontSize: 24 }}>{game.emoji || '🎬'}</span></span>
         : <ShowThumb show={{ artworkUrl: game.showRef?.artworkUrl, packSlug: game.packSlug }} size={44} />}
@@ -214,7 +214,7 @@ function GameRow({ row, onOpen }) {
         <span className="game-row__sub">{sub.join(' · ')}</span>
       </span>
       <span className="game-row__score">
-        <strong>{game.score ?? 0} pts</strong>
+        <strong>{ptsLabel(game.score)}</strong>
         {game.won ? <span className="game-row__win">🏆 Win</span> : <span className="game-row__played">Played</span>}
       </span>
       <span className="game-row__chev" aria-hidden="true">›</span>

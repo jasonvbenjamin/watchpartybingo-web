@@ -1,7 +1,7 @@
 // The live leaderboard. Tap a player to peek at their card.
 import { Sheet } from '../Sheet'
 import { squaresAway } from '../../lib/bingo'
-import { compareStandings, ordinal } from '../../lib/game'
+import { compareStandings, ordinal, ptsLabel } from '../../lib/game'
 import { useSafety, SafetyButton, useSafetyContextMenu } from '../safety/Safety'
 
 export default function PlayersSheet({ players, pattern, uid, myMarked, hostId, winners, onClose, onViewPlayer }) {
@@ -38,7 +38,7 @@ export default function PlayersSheet({ players, pattern, uid, myMarked, hostId, 
                 {key(p.user_id) === key(hostId) && <span className="tag-host" style={{ marginLeft: 8 }}>HOST</span>}
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="away">{win >= 0 ? ordinal(win) : `${score} pts`}</div>
+                <div className="away">{win >= 0 ? ordinal(win) : ptsLabel(score)}</div>
                 {win < 0 && <div className="dim" style={{ fontSize: 11 }}>{away === 0 ? 'BINGO' : `${away} away`}</div>}
               </div>
               {canPeek && <div className="dim" style={{ fontSize: 14, marginLeft: 6 }}>›</div>}

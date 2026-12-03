@@ -39,6 +39,11 @@ export default function GameRoom({ s }) {
             {playing && <span className="score-chip">⭐ {myScore}</span>}
             <button className="code-pill" onClick={s.share} aria-label={`Share game code ${game?.code}`}>#{game?.code} ⤴</button>
           </div>
+          {playing && s.prize && (
+            <div className="prize-chip" title={`Playing for: ${s.prize}`}>
+              <span aria-hidden="true">🏆</span><span className="prize-chip__text">Playing for: {s.prize}</span>
+            </div>
+          )}
         </div>
         <button className="people" onClick={() => s.setPlayersOpen((o) => !o)} aria-label="Show players">👥 {players.length || 1}</button>
       </div>

@@ -7,6 +7,8 @@
 //   set_player_name(p_game_id, p_name)                           -> player_states
 //   start_game / end_game(p_game_id)                             -> games
 //   approve_winner / reject_winner(p_game_id, p_user_id)         -> games
+//   set_game_prize(p_game_id, p_prize)                           -> games   (0018)
+//   set_next_game(p_game_id, p_next_code)                        -> games   (0018)
 
 import { supabase, ensureSession } from './supabase'
 import { cleanShowRef } from './shows'
@@ -83,3 +85,57 @@ export const approveWinner = (gameId, userId) =>
   gameRPC('approve_winner', { p_game_id: gameId, p_user_id: userId }, "Couldn't approve that bingo. Try again.")
 export const rejectWinner = (gameId, userId) =>
   gameRPC('reject_winner', { p_game_id: gameId, p_user_id: userId }, "Couldn't reject that claim. Try again.")
+
+// MARK: Prize + Run it back (migration 0018)
+//
+// Both are extras on top of a room that already works, so neither may ever
+// block the host: until 0018 is live the RPCs don't exist, and a failure just
+// means the room plays without a shared prize or a "Next round" card.
+
+/** Share the prize with the whole room. Returns the fresh games row, or null. */
+export async function setGamePrize(gameId, prize) {
+  const p = String(prize ?? '').trim()
+  if (!gameId || !p) return null
+  try {
+    const { data, error } = await supabase.rpc('set_game_prize', { p_game_id: gameId, p_prize: p })
+    return error ? null : data
+  } catch { return null }
+}
+
+/** Point a finished game at the next round's code. Returns the games row, or null. */
+export async function setNextGame(gameId, nextCode) {
+  if (!gameId || !nextCode) return null
+  try {
+    const { data, error } = await supabase.rpc('set_next_game', { p_game_id: gameId, p_next_code: nextCode })
+    return error ? null : data
+  } catch { return null }
+}
+
+/**
+ * "Run it back": a new room with the finished game's exact pack (its theme and
+ * custom_tropes as stored, not re-derived), pattern, size, title and show, the
+ * same host name and prize. Then the old game learns the new code so everyone
+ * still on the wrap screen can hop over. Returns the new games row.
+ */
+export async function createRematch(oldGame, { hostName, prize } = {}) {
+  await ensureSession()
+  const { data, error } = await supabase.rpc('create_game', {
+    p_genre_id: null,
+    p_pattern: oldGame.pattern || 'line',
+    p_is_public: false,
+    p_max_players: oldGame.max_players ?? 8,
+    p_theme: oldGame.theme,
+    p_custom_tropes: oldGame.custom_tropes,
+    p_watching: oldGame.watching ?? null,
+    p_show_ref: oldGame.show_ref ?? null,
+  })
+  if (error || !data?.id) throw new Error("Couldn't start the next round. Try again.")
+  if (hostName) { try { await supabase.rpc('set_player_name', { p_game_id: data.id, p_name: hostName }) } catch { /* best-effort */ } }
+  const p = String(prize ?? '').trim()
+  if (p) {
+    try { localStorage.setItem(`wpb-prize-${data.id}`, p) } catch { /* full */ }
+    await setGamePrize(data.id, p)
+  }
+  await setNextGame(oldGame.id, data.code)
+  return data
+}

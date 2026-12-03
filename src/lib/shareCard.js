@@ -204,7 +204,7 @@ export async function renderShareCard({ card, tropes, marked, taps = {}, winning
 
   // Recap.
   y = by + boardH + 16
-  const cols = [[`${stats.totalMarked}`, 'marked'], [`${stats.extraTaps}`, 'extra dabs'], [`${stats.points}`, 'points'], [patternOf(pattern).name, 'pattern']]
+  const cols = [[`${stats.totalMarked}`, 'marked'], [`${stats.extraTaps}`, 'extra dabs'], [`${stats.points}`, stats.points === 1 ? 'point' : 'points'], [patternOf(pattern).name, 'pattern']]
   const colW = (W - PAD * 2) / cols.length
   cols.forEach(([v, l], k) => {
     const cx = PAD + colW * k + colW / 2

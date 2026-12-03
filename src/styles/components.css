@@ -290,3 +290,19 @@ button.tile:active .tile__face { transform: translateY(1.5px); }
 /* Square sheet icon */
 .tile-sheet__icon.trope-icon--art { width: 58px; height: 58px; object-fit: contain; }
 .tile-sheet__icon.trope-icon--emoji { font-size: 40px; line-height: 1; }
+
+/* First-time "How it works" card, right above the board. */
+.how-it-works { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 10px; padding: 12px 12px 12px 14px;
+  border-radius: 16px; background: var(--panel, rgba(255, 255, 255, 0.08)); color: var(--text, #FFF6E0);
+  text-align: left; animation: how-in 0.3s ease-out both; }
+.how-it-works.is-leaving { animation: how-out 0.2s ease-in both; }
+.how-it-works__text { flex: 1; min-width: 0; }
+.how-it-works__title { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+.how-it-works__lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px;
+  font-size: 13px; line-height: 1.35; color: var(--text-dim, rgba(255, 246, 224, 0.75)); }
+.how-it-works__ok { flex: none; }
+@keyframes how-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes how-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .how-it-works, .how-it-works.is-leaving { animation: none; }
+}

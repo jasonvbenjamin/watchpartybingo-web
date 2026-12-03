@@ -7,7 +7,7 @@
 //   await shareWinCard(blob, showName)   // 'shared' | 'downloaded' | 'cancelled'
 
 import { FREE_INDEX } from './bingo'
-import { prettyPattern } from './game'
+import { prettyPattern, pointsWord } from './game'
 
 const W = 390
 const PAD = 20
@@ -78,16 +78,18 @@ function wrap(ctx, text, width, max) {
  * @param {string} [o.playerName]
  * @param {string} o.showName
  * @param {{marked:number, extraTaps:number, points:number}} o.stats
+ * @param {{emoji:string, title:string}} [o.award]  your wrap-screen award, drawn under the recap
  * @returns {Promise<Blob>}
  */
-export async function renderWinCard({ card, tropes, marked, pattern, theme, playerName, showName, stats }) {
+export async function renderWinCard({ card, tropes, marked, pattern, theme, playerName, showName, stats, award = null }) {
   const scale = 3
   const boardW = W - PAD * 2
   const cell = (boardW - GAP * 4) / 5
   const headerH = 98
   const mastH = 26
   const boardH = mastH + cell * 5 + GAP * 4
-  const H = PAD + headerH + 12 + boardH + 18 + 44 + 14 + 18 + PAD
+  const awardH = award?.title ? 40 : 0
+  const H = PAD + headerH + 12 + boardH + 18 + 44 + awardH + 14 + 18 + PAD
 
   const canvas = document.createElement('canvas')
   canvas.width = W * scale
@@ -171,7 +173,7 @@ export async function renderWinCard({ card, tropes, marked, pattern, theme, play
 
   // Recap
   const cols = [[String(stats.marked), 'marked'], [String(stats.extraTaps), 'extra dabs'],
-    [String(stats.points), 'points'], [prettyPattern(pattern), 'pattern']]
+    [String(stats.points), pointsWord(stats.points)], [prettyPattern(pattern), 'pattern']]
   const colW = boardW / cols.length
   cols.forEach(([v, l], k) => {
     const cx = PAD + colW * k + colW / 2
@@ -182,7 +184,23 @@ export async function renderWinCard({ card, tropes, marked, pattern, theme, play
     ctx.font = `600 11px ${BODY}`
     ctx.fillText(l, cx, y + 24)
   })
-  y += 44 + 14
+  y += 44
+
+  // Your award, as a pill (one line; a long square title gets an ellipsis).
+  if (awardH) {
+    ctx.font = `800 14px ${DISPLAY}`
+    const label = wrap(ctx, `${award.emoji ? `${award.emoji} ` : ''}${award.title}`, boardW - 40, 1)[0]
+    const pillW = Math.min(boardW, ctx.measureText(label).width + 32)
+    roundRect(ctx, (W - pillW) / 2, y + 4, pillW, 30, 15)
+    ctx.fillStyle = 'rgba(255, 246, 224, 0.12)'
+    ctx.fill()
+    ctx.fillStyle = '#FFF6E0'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, W / 2, y + 19)
+    ctx.textBaseline = 'top'
+    y += awardH
+  }
+  y += 14
 
   ctx.fillStyle = 'rgba(255, 246, 224, 0.7)'
   ctx.font = `600 12px ${BODY}`

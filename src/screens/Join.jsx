@@ -22,7 +22,7 @@ export default function Join({ s, entering = false }) {
       <ThemedRoom className="screen">
         <div className="wrap"><div className="center">
           <p className="brand-text">Watch Party Bingo</p>
-          <h1>Opening your room</h1>
+          <h1>{entering === 'jump' ? 'Jumping in' : 'Opening your room'}</h1>
           <p className="dim">Room {code}. One sec.</p>
         </div></div>
       </ThemedRoom>
