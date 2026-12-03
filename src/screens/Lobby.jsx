@@ -65,12 +65,12 @@ export default function Lobby({ s }) {
       )}
 
       <div className="summary panel-well">
-        <div className="summary__row"><span>✅ Win pattern</span><b>{prettyPattern(pattern)}</b></div>
+        <div className="summary__row"><span><span aria-hidden="true">✅</span>&nbsp; Win pattern</span><b>{prettyPattern(pattern)}</b></div>
         <div className="summary__row">
-          <span>{game?.is_public ? '🌐 Public game' : '🔒 Private game'}</span>
+          <span><span aria-hidden="true">{game?.is_public ? '🌐' : '🔒'}</span>&nbsp; {game?.is_public ? 'Public game' : 'Private game'}</span>
           <b>{players.length}/{game?.max_players ?? 8} players</b>
         </div>
-        {prize && <div className="summary__row"><span>🏆 Prize</span><b>{prize}</b></div>}
+        {prize && <div className="summary__row"><span><span aria-hidden="true">🏆</span>&nbsp; Prize</span><b>{prize}</b></div>}
       </div>
 
       <div className="dim tiny lobby__label">Players ({players.length})</div>
