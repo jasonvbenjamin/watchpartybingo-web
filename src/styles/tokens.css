@@ -1,0 +1,86 @@
+/* Design tokens: iOS "Broadcast night" (DesignSystem/Palette.swift, Spacing.swift,
+   Typography.swift), 1:1. The app is a dark living room lit by the TV. Panels
+   are soft lifts of light on the room, the one action colour is on-air red,
+   and lit things (dabs, Join, FREE) glow stage-bulb gold.
+
+   Pack colours (--room, --tile, --lit …) are set per subtree by
+   lib/theme.js themeStyle(); the values here are the house room. */
+:root {
+  /* Fixed inks */
+  --ink-black: #1B1714;      /* type on gold and lit surfaces */
+  --bone: #FFF6E0;           /* warm screen-white: wordmark, type on red */
+  --mustard: #FFC83D;        /* stage-bulb gold */
+
+  /* The room */
+  --ink: #15122B;
+  --surface-06: rgba(255, 255, 255, 0.06);
+  --surface-09: rgba(255, 255, 255, 0.09);
+  --surface-solid: #221D40;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --outline: rgba(255, 255, 255, 0.12);
+  --shadow-ink: rgba(0, 0, 0, 0.45);
+
+  /* Text */
+  --text: #F6F2FF;
+  --text-dim: rgba(255, 255, 255, 0.80);
+  --text-tertiary: rgba(255, 255, 255, 0.60);
+  --cream: #FFF6E0;          /* headline */
+
+  /* States */
+  --success: #4FCB82;
+  --danger: #FF5A4A;
+
+  /* FREE square + gold */
+  --free-gold-top: #FFD35C;
+  --free-gold-bottom: #FFC83D;
+  --free-gold: linear-gradient(180deg, var(--free-gold-top), var(--free-gold-bottom));
+  --free-ink: #3A2A00;
+
+  /* On-air red */
+  --red: #F0412F;
+  --red-a: #FF5A44;
+  --red-b: #E2321F;
+  --on-air: linear-gradient(180deg, var(--red-a), var(--red-b));
+  --screen-glow: #6B5CFF;    /* the TV's cool blue-violet light */
+
+  /* Geometry (Spacing.swift) */
+  --sp-xs: 4px; --sp-sm: 8px; --sp-md: 12px; --sp-lg: 16px; --sp-xl: 24px; --sp-xxl: 32px;
+  --r-tile: 12px; --r-card: 20px; --r-sheet: 28px; --r-button: 16px; --r-chip: 999px;
+
+  /* Motion (Motion.swift, approximated as CSS springs) */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* Type: SF Pro Rounded heavy for the broadcast voice, SF Pro to read. */
+  --display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+
+  /* ---- Legacy names used by the carried-over screen CSS ---- */
+  --bg: var(--ink);
+  --glow: rgba(107, 92, 255, 0.22);
+  --panel: rgba(255, 255, 255, 0.07);
+  --panel-strong: var(--surface-09);
+  --edge-top: rgba(255, 255, 255, 0.16);
+  --edge-bottom: rgba(255, 255, 255, 0.04);
+  --panel-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55);
+  --surface: #211D3D;
+  --surface-2: #2A2549;
+  --gold: var(--mustard);
+  --gold-ink: #2A1F00;
+  --accent: var(--gold);
+  --accent-2: var(--red-a);
+
+  /* House room (overridden per pack by themeStyle()) */
+  --room: #1B1446;
+  --tile: #2E2470;
+  --tile-edge: #120C33;
+  --tile-text: #FFFFFF;
+  --lit: #FFC83D;
+  --lit-edge: #C48A00;
+  --lit-text: #3A2A00;
+  --pack-gold: #F0B429;
+  --pack-gold-text: #1B1714;
+  --marked: var(--lit);
+  --bg-game: radial-gradient(110% 75% at 50% 0%, #2E2470e6 0%, #2E247000 100%), var(--room);
+}

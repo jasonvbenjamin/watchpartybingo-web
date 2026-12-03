@@ -1,0 +1,68 @@
+/* Reset, the room, type, fields and the shared panel edge. */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(120% 55% at 50% -8%, var(--glow) 0%, rgba(107, 92, 255, 0) 70%) no-repeat, var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; }
+
+/* ---- Panels: white at 6-9%, a 1px top-lit edge (16% fading to 4%), a soft shadow. ---- */
+.panel, .code-card, .roster-row, .winner-row, .toast, .draft-row,
+.toggle-row, .stat-grid, .snaps-empty, .icon-btn, .people, .modal-card, .sheet,
+.action-snap, .pulse-pill, .draft-banner, .tile-sheet__badge, .oneaway {
+  position: relative;
+  border: none;
+  box-shadow: var(--panel-shadow);
+}
+.panel::before, .code-card::before, .roster-row::before, .winner-row::before, .toast::before,
+.draft-row::before, .toggle-row::before, .stat-grid::before,
+.snaps-empty::before, .icon-btn::before, .people::before, .modal-card::before,
+.sheet::before, .action-snap::before, .pulse-pill::before, .draft-banner::before,
+.tile-sheet__badge::before, .oneaway::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(180deg, var(--edge-top), var(--edge-bottom));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+.screen { min-height: 100%; display: flex; flex-direction: column; }
+.wrap { width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); flex: 1; display: flex; flex-direction: column; }
+.center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+
+.brand-text { font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: 0; color: var(--cream); }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--cream); }
+h1, h2 { font-family: var(--display); color: var(--cream); }
+h1 { font-size: 30px; font-weight: 800; margin: 2px 0; }
+.dim { color: var(--text-dim); }
+.tiny { font-size: 13px; }
+
+.field { width: 100%; padding: 16px; font-size: 18px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--hairline-strong); border-radius: 14px; outline: none; }
+.field:focus { border-color: var(--gold); }
+.field::placeholder { color: var(--text-tertiary); }
+.code-field { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800; text-align: center; }
+
+/* Primary = on-air red. */
+.btn { width: 100%; padding: 16px; font-size: 17px; font-weight: 800; color: #fff; border: none;
+  border-radius: 14px; background: var(--on-air);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 24px -12px rgba(226, 50, 31, 0.7); }
+.btn:disabled { opacity: 0.5; }
+.btn-brand { /* same on-air primary; kept as a hook for earned moments */ }
+/* Join = stage-bulb gold. */
+.btn-join { background: var(--gold); color: var(--gold-ink);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 24px -12px rgba(255, 200, 61, 0.6); }
+.btn-dark { background: var(--panel-strong); color: var(--text); box-shadow: inset 0 1px 0 var(--edge-top); }
+.btn-ghost { background: var(--panel); border: none; color: var(--text); font-weight: 700;
+  border-radius: 14px; box-shadow: inset 0 1px 0 var(--edge-top), inset 0 0 0 1px var(--hairline); }
+.error { color: #FF8A7A; font-size: 14px; }
+
+/* LIVE tag: a red rounded on-air light. */
+.live-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+  background: var(--on-air); color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em; }
+.live-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+
