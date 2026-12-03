@@ -10,7 +10,12 @@ import { paths } from './routes'
 import Home from './screens/Home'
 import JoinRoute from './screens/JoinRoute'
 import PackPreview from './screens/PackPreview'
-import { HostSearch, HostSetup, Solo, CustomCard, Templates, Profile, GameById } from './screens/stubs'
+import { HostSearch, HostSetup, Profile, GameById } from './screens/stubs'
+import Solo from './screens/Solo'
+import CustomCard from './screens/CustomCard'
+import Templates from './screens/Templates'
+import CreateFromTemplate from './screens/CreateFromTemplate'
+import TropeLibrary from './screens/TropeLibrary'
 
 const ROUTES = [
   { path: '/', element: <HomeOrJoin /> },
@@ -24,6 +29,8 @@ const ROUTES = [
   { path: '/solo/:slug', element: <Solo /> },
   { path: '/create', element: <CustomCard /> },
   { path: '/templates', element: <Templates /> },
+  { path: '/templates/:ref', element: <CreateFromTemplate /> },
+  { path: '/tropes', element: <TropeLibrary /> },
   { path: '/profile', element: <Profile /> },
   { path: '*', element: <HomeOrJoin /> },
 ]
