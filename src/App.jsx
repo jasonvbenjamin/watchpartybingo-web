@@ -459,10 +459,10 @@ export default function App() {
         <input className="field" placeholder="Your player name" value={name} maxLength={24}
           onChange={(e) => setName(e.target.value)} />
         {error && <div className="error">{error}</div>}
-        <button className="btn" disabled={busy || !code.trim() || !name.trim()} onClick={handleJoin}>
+        <button className="btn btn-join" disabled={busy || !code.trim() || !name.trim()} onClick={handleJoin}>
           {busy ? 'Joining…' : 'Join game'}
         </button>
-      </div></div></div>
+      </div></div><SiteFooter /></div>
     )
   }
 
@@ -485,6 +485,7 @@ export default function App() {
         <div className="title">
           <div className="name">{game?.watching || 'Watch Party Bingo'}</div>
           <div className="sub">
+            {playing && <span className="live-tag">LIVE</span>}
             {playing && <span className="score-chip">⭐ {myScore}</span>}
             <button className="code-pill" onClick={share}>#{game?.code} ⤴</button>
           </div>
@@ -498,13 +499,13 @@ export default function App() {
         </div>
       )}
       {!iWon && winners.length > 0 && !finished && (
-        <div className="win-banner" style={{ background: 'rgba(255,255,255,0.06)', color: '#fff', cursor: 'pointer' }}
+        <div className="win-banner quiet" style={{ cursor: 'pointer' }}
           onClick={() => { const w = winners.find((x) => Array.isArray(x.card)); if (w) setViewWinner(w) }}>
           🏆 {winners[0]?.name} got bingo{winners.length > 1 ? ` +${winners.length - 1} more` : ''} — still anyone&apos;s game for 2nd!
         </div>
       )}
       {iPending && (
-        <div className="win-banner" style={{ background: 'rgba(255,255,255,0.06)', color: '#fff' }}>
+        <div className="win-banner quiet">
           🕐 Bingo claim sent — waiting for the host to confirm.
         </div>
       )}
@@ -553,7 +554,8 @@ export default function App() {
           Stats &amp; Snaps
         </button>
       </div>
-      <div className="wordmark-foot">WatchPartyBingo</div>
+      <div className="wordmark-foot">Watch Party Bingo</div>
+      <SiteFooter />
 
 
       <input ref={fileRef} type="file" accept="image/*" capture="environment"
@@ -666,7 +668,7 @@ function WinnerCardSheet({ winner, tropes, onClose }) {
         <div className="dim" style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, margin: '2px 0 14px' }}>
           {winner.subtitle || 'got BINGO! — the winning card'}
         </div>
-        <div className="board">
+        <div className={`board${winner.emoji && winner.emoji !== '🏆' ? '' : ' win-ring'}`}>
           {(winner.card || []).map((tIdx, i) => {
             const free = i === FREE_INDEX
             const isMarked = markedSet.has(i)
@@ -833,7 +835,7 @@ function DraftSheet({ tropes, card = [], want, avoid, canDraft, wantCap, avoidCa
         <h2>{canDraft ? 'Make it yours' : 'Card sealed'}</h2>
         {canDraft ? (
           <>
-            <p className="def" style={{ textAlign: 'left', color: 'rgba(255,255,255,0.55)' }}>
+            <p className="def" style={{ textAlign: 'left' }}>
               Your card re-deals as you choose — it locks at your first dab.
             </p>
             {card.length === 25 && (
@@ -890,7 +892,7 @@ function DraftSheet({ tropes, card = [], want, avoid, canDraft, wantCap, avoidCa
         ) : (
           <>
             <div className="big-emoji">🔒</div>
-            <p className="def" style={{ color: 'rgba(255,255,255,0.55)' }}>
+            <p className="def">
               Your card is sealed — drafting closes at your first dab.
             </p>
             <button className="btn btn-dark" onClick={onClose}>Back to the game</button>
@@ -1064,6 +1066,19 @@ function chime() {
   } catch { /* ignore */ }
 }
 
+/// Terms, Privacy, Support on every page. Static pages live in public/, so these
+/// are real documents (Cloudflare serves them before the SPA fallback).
+function SiteFooter() {
+  const base = import.meta.env.BASE_URL
+  return (
+    <footer className="site-foot">
+      <a href={`${base}terms/`}>Terms</a>
+      <a href={`${base}privacy/`}>Privacy</a>
+      <a href={`${base}support/`}>Support</a>
+    </footer>
+  )
+}
+
 // ---- Marketing landing page (the front door) ----
 function Landing({ onJoin }) {
   const [code, setCode] = useState('')
@@ -1071,9 +1086,8 @@ function Landing({ onJoin }) {
     <div className="screen landing">
       <div className="wrap lp">
         <header className="lp-hero">
-          <div className="lp-wordmark">
-            <span className="w">Watch</span><span className="p">Party</span><span className="b">Bingo!</span>
-          </div>
+          <div className="lp-onair"><span className="live-tag">LIVE</span></div>
+          <h1 className="lp-wordmark">Watch Party Bingo</h1>
           <p className="lp-tag">Live bingo for your watch parties — spot the tropes as they happen, snap the moments, and race your friends to a bingo.</p>
         </header>
 
@@ -1082,7 +1096,7 @@ function Landing({ onJoin }) {
           <form className="hub-join" onSubmit={(e) => { e.preventDefault(); if (code.trim()) onJoin(code.trim().toUpperCase()) }}>
             <input className="field code-field" placeholder="GAME CODE" value={code} maxLength={12}
               autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase())} />
-            <button className="btn" type="submit" disabled={!code.trim()}>Join</button>
+            <button className="btn btn-join" type="submit" disabled={!code.trim()}>Join</button>
           </form>
           <a className="lp-link" href="?preview=1">See a sample card →</a>
         </section>
@@ -1106,8 +1120,9 @@ function Landing({ onJoin }) {
         </section>
 
         <BetaSignup />
-        <footer className="lp-foot display">WatchPartyBingo</footer>
+        <div className="lp-foot display">Watch Party Bingo</div>
       </div>
+      <SiteFooter />
     </div>
   )
 }
