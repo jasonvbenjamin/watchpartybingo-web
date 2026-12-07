@@ -100,3 +100,40 @@ export function TropeHookCards({ tropes, styleId, onOpen }) {
     </ul>
   )
 }
+
+/** Elevated list: art on a pack-coloured tile, the name, and the hook. Tap for the full read. */
+export function TropeList({ tropes, styleId, onOpen }) {
+  return (
+    <ul className="tlist">
+      {tropes.map((t, i) => {
+        const hook = hookOf(t.description)
+        return (
+          <li key={`${i}${t.text}`}>
+            <button type="button" className="tlist__row" onClick={() => onOpen(t)}>
+              <span className="tlist__art"><TropeIcon trope={t} styleId={styleId} /></span>
+              <span className="tlist__text">
+                <span className="tlist__name">{t.text}</span>
+                {hook && <span className="tlist__hook">{hook}</span>}
+              </span>
+              <span className="tlist__chev" aria-hidden="true">›</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Two-way view switch for the pack's tropes. */
+export function TropeViewToggle({ view, onChange }) {
+  return (
+    <div className="tview" role="radiogroup" aria-label="How to show the tropes">
+      {[['reel', 'Cards'], ['list', 'List']].map(([id, label]) => (
+        <button key={id} type="button" role="radio" aria-checked={view === id}
+          className={`tview__opt${view === id ? ' is-on' : ''}`} onClick={() => onChange(id)}>
+          <span aria-hidden="true">{id === 'reel' ? '▭' : '☰'}</span>{label}
+        </button>
+      ))}
+    </div>
+  )
+}
