@@ -73,9 +73,9 @@ export function TropeReel({ tropes, styleId }) {
 /** The description's opening line ("Cue the snow."), or its first clause when it has none. */
 export function hookOf(desc = '') {
   const first = desc.split(/(?<=[.!?])\s/)[0] || ''
-  if (first.length <= 48) return first
-  const clause = first.split(/[:,]/)[0]
-  return clause.length <= 48 ? `${clause}…` : ''
+  if (first.length <= 60) return first
+  const lead = first.split(':')[0]
+  return lead.length < first.length && lead.length <= 48 ? `${lead}…` : first // long ones clamp to two lines
 }
 
 /** 1b. No-flip cards: art, name and the hook always showing; a tap opens the full read. */
