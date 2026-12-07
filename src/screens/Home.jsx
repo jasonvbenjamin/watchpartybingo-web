@@ -1,9 +1,10 @@
 // The front door, ported from iOS Features/Home/HomeView.swift.
 //
 // LIVE tag and profile; the wordmark and its promise; a Rejoin banner when a
-// game is live tonight; the TV with tonight's game and "Host a game"; the code
-// row; one search; Tonight's guide (category chips, then a grid of pack tiles
-// ending in Make your own); a Templates link; the sponsor line. The primary
+// game is live tonight; the TV asking guests for their code (most people on
+// this page are joining); then hosting, which starts by picking a pack: a
+// search for a specific show, category chips, and a grid of pack tiles ending
+// in Make your own; a Templates link; the sponsor line. The primary
 // message: you can play all of this right here in the browser.
 
 import { useState } from 'react'
@@ -15,7 +16,6 @@ import { readLastGame } from '../game/useGameSession'
 import ThemedRoom from '../components/ThemedRoom'
 import OnAirTag from '../components/OnAirTag'
 import TVSet from '../components/TVSet'
-import MiniBingoCard from '../components/MiniBingoCard'
 import PackTile, { MakeTile, SpotlightTile, seasonalPick } from '../components/PackTile'
 import Chip from '../components/Chip'
 import RuledHeader from '../components/RuledHeader'
@@ -77,35 +77,32 @@ export default function Home() {
         )}
 
         <TVSet>
-          <div className="tv-hero">
-            <MiniBingoCard size={124} />
-            <div className="tv-hero__copy">
-              <span className="tv-hero__kicker">ON TONIGHT</span>
-              <h2 className="tv-hero__title">Host a game</h2>
-              <p className="tv-hero__body">Pick a show, grab your friends, and play right here in your browser.</p>
-              <Button to={paths.host()} size="md" className="tv-hero__cta" icon={<TvSparkle />}>Host a game</Button>
+          <form className="join-hero" onSubmit={submitJoin}>
+            <span className="tv-hero__kicker">AT A PARTY?</span>
+            <h2 className="join-hero__title">Join your friends</h2>
+            <label htmlFor="home-code" className="join-hero__body">Type the code your host shared.</label>
+            <div className="join-hero__row">
+              <input id="home-code" className="join-hero__input" placeholder="WATCH42" value={code} maxLength={12}
+                autoCapitalize="characters" autoCorrect="off" spellCheck="false" enterKeyHint="go"
+                onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Game code" />
+              <Button type="submit" kind="gold" disabled={!code.trim()} aria-label="Join game">Join</Button>
             </div>
-          </div>
+          </form>
         </TVSet>
 
-        <form className="code-row panel-lift" onSubmit={submitJoin}>
-          <label htmlFor="home-code" className="code-row__label">Got a code?</label>
-          <input id="home-code" className="code-row__input" placeholder="WATCH42" value={code} maxLength={12}
-            autoCapitalize="characters" autoCorrect="off" spellCheck="false" enterKeyHint="go"
-            onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Game code" />
-          <Button type="submit" kind="gold" disabled={!code.trim()} aria-label="Join game">Join</Button>
-        </form>
-
-        <Link to={paths.host()} className="search-bar panel-lift" aria-label="Find tonight's show">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="2.6" fill="none" />
-            <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-          <span>Search a show, movie or pack</span>
-        </Link>
-
         <section className="guide" aria-labelledby="guide-h">
-          <RuledHeader><span id="guide-h">Tonight&apos;s guide</span></RuledHeader>
+          <div className="guide__head">
+            <span className="tv-hero__kicker">HOSTING?</span>
+            <RuledHeader><span id="guide-h">Pick a pack</span></RuledHeader>
+            <p className="guide__sub">Tap one to start a game for your friends.</p>
+          </div>
+          <Link to={paths.host()} className="guide__search" aria-label="Search a show or movie to host">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="2.6" fill="none" />
+              <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
+            <span>Hosting a specific show? Search it</span>
+          </Link>
           <div className="chip-rail" role="toolbar" aria-label="Filter packs">
             <Chip selected={category === null} onClick={() => setCategory(null)}>All</Chip>
             {DECK_CATEGORIES.map((c) => (
@@ -135,12 +132,3 @@ export default function Home() {
   )
 }
 
-function TvSparkle() {
-  return (
-    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-      <rect x="2.5" y="6" width="19" height="13" rx="3" stroke="currentColor" strokeWidth="2.2" fill="none" />
-      <path d="M8 3.2 12 6l4-2.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <path d="M12 9.3l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor" />
-    </svg>
-  )
-}
