@@ -144,12 +144,6 @@
 .tonight-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px;
   background: var(--surface-09); border: 1px solid var(--outline); color: var(--text); font-weight: 800; font-size: 13px; cursor: pointer; }
 .pack-actions { display: flex; flex-direction: column; gap: 10px; }
-.trope-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.trope-row { display: flex; gap: var(--sp-md); align-items: flex-start; padding: var(--sp-md); border-radius: var(--r-button); background: var(--surface-06); }
-.trope-row__icon { width: 34px; flex: none; display: grid; place-items: center; font-size: 26px; }
-.trope-row__icon img { width: 34px; height: 34px; object-fit: contain; }
-.trope-row__text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text-dim); line-height: 1.4; }
-.trope-row__text b { font-size: 15px; color: var(--text); }
 .trope-sheet { text-align: center; }
 .trope-sheet h2 { text-align: center; }
 .trope-sheet__icon { display: grid; place-items: center; font-size: 44px; margin: 6px 0; }
@@ -230,44 +224,8 @@
 .wrap-confirm p { margin: 0 0 6px; }
 .wrap-confirm__emoji { font-size: 40px; }
 
-/* MOCK looks for a pack's trope list (PackTropes.jsx). */
-/* 1. Collectible flip cards */
-.tcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 560px) { .tcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.tcard { position: relative; width: 100%; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; font: inherit; color: inherit;
-  cursor: pointer; transform-style: preserve-3d; transition: transform .45s var(--ease-out); }
-.tcard.is-flipped { transform: rotateY(180deg); }
-.tcard:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; border-radius: 18px; }
-.tcard__face { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 10px 14px; overflow: hidden;
-  border: 1px solid var(--hairline-strong); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .18); }
-.tcard__front { justify-content: flex-end; gap: 8px;
-  background: radial-gradient(90% 70% at 50% 30%, rgba(255, 255, 255, .22), transparent 70%), linear-gradient(180deg, var(--tile), var(--room)); }
-.tcard__back { transform: rotateY(180deg); justify-content: center; gap: 8px; background: linear-gradient(180deg, var(--tile), var(--room)); }
-.tcard__no { position: absolute; top: 10px; left: 12px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--lit); font-variant-numeric: tabular-nums; }
-.tcard__art { flex: 1; width: 100%; display: grid; place-items: center; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45)); }
-.tcard__art .trope-icon--art { width: 82%; height: auto; }
-.tcard__art .trope-icon--emoji { font-size: 64px; line-height: 1; }
-.tcard__name { font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.15; color: var(--bone); text-wrap: balance; }
-.tcard__name--sm { font-size: 14px; color: var(--lit); }
-.tcard__desc { font-size: 13px; line-height: 1.4; color: var(--text); text-wrap: pretty; }
-.tcard__hint { font-size: 11px; color: var(--text-tertiary); }
-
-/* 2. Art tiles like the board */
-.ttiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-@media (min-width: 560px) { .ttiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.ttile { width: 100%; aspect-ratio: 1; border: 0; border-radius: 14px; padding: 8px 6px; font: inherit; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; color: var(--tile-text);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0)), var(--tile);
-  box-shadow: 0 4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .16); transition: transform .15s var(--ease-spring); }
-.ttile:active { transform: translateY(2px) scale(.98); }
-.ttile:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-.ttile__art { flex: 1; width: 100%; display: grid; place-items: center; }
-.ttile__art .trope-icon--art { width: 72%; height: auto; }
-.ttile__art .trope-icon--emoji { font-size: 34px; }
-.ttile__name { font-family: var(--display); font-weight: 800; font-size: 12px; line-height: 1.15; text-align: center; text-wrap: balance; }
-
-/* 3. The reel: swipeable hero cards */
+/* Pack page trope views (PackTropes.jsx) */
+/* The reel: swipeable hero cards */
 .treel { margin: 0 calc(-1 * var(--sp-lg, 16px)); }
 .treel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sp-lg, 16px) 16px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -282,15 +240,6 @@
 .treel__name { margin: 6px 0 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; color: var(--bone); text-wrap: balance; }
 .treel__desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
 .treel__count { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .tcard, .ttile { transition: none; } }
-.tcard--hook { aspect-ratio: auto; height: 100%; }
-.tcard--hook .tcard__face { position: relative; inset: auto; height: 100%; min-height: 236px; gap: 4px; padding-bottom: 14px; }
-.tcard--hook .tcard__art { min-height: 128px; margin-top: 12px; }
-.tcard--hook .tcard__art .trope-icon--art { width: 72%; }
-.tcard__hook { font-size: 13px; line-height: 1.3; color: var(--text-dim); text-wrap: balance;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tcards li { display: flex; }
-.tcards li > .tcard { flex: 1; }
 
 /* List as cards: art left third, text right two-thirds */
 .tlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
