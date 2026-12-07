@@ -17,6 +17,7 @@ export default function DraftSheet({ tropes, styleId, want, avoid, canDraft, wan
   const total = tropes.length
   // Start on the first trope you haven't decided on yet.
   const [at, setAt] = useState(() => {
+    if (new URLSearchParams(window.location.search).has('deckend')) return total // TEMP: preview screenshot hook, remove before merge
     const first = tropes.findIndex((_, i) => !want.includes(i) && !avoid.includes(i))
     return first === -1 ? total : first
   })
