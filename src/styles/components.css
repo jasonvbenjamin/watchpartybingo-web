@@ -468,3 +468,6 @@ button.tile:active .tile__face { transform: translateY(1.5px); }
 @media (prefers-reduced-motion: reduce) { .deck__card, .deck__btn, .pick-row { transition: none; } }
 .deck__emoji { font-size: 64px; line-height: 1; }
 .deck__ghost:focus-visible, .deck__done:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.deck__hero { width: min(64vw, 260px); height: auto; aspect-ratio: 1; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45)); animation: deck-hero-in .5s var(--ease-spring) both; }
+@keyframes deck-hero-in { from { transform: scale(.7) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .deck__hero { animation: none; } }

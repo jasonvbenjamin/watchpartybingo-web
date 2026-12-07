@@ -9,6 +9,9 @@ import { useEffect, useRef, useState } from 'react'
 import TropeIcon from '../TropeIcon'
 
 const SWIPE_PX = 90
+// End-of-deck art, made with Higgsfield for every pack. PREVIEW ONLY: it loads
+// from Higgsfield's CDN until the PNG is copied into public/art.
+const DECK_DONE_ART = 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2pXq6wJdlvtQYVAIppUZwTx8/hf_20261207_203431_f5e1cbd2-40f2-4d68-9643-59cea2be1c5d.png'
 
 export default function DraftSheet({ tropes, styleId, want, avoid, canDraft, wantCap, avoidCap, onToggle, onClose }) {
   const total = tropes.length
@@ -101,7 +104,7 @@ export default function DraftSheet({ tropes, styleId, want, avoid, canDraft, wan
 
       {done ? (
         <div className="deck__end">
-          <div className="deck__emoji">🃏</div>
+          <img className="deck__hero" src={DECK_DONE_ART} alt="" width="240" height="240" />
           <h2 className="deck__title">That&apos;s the deck</h2>
           <p className="deck__sub">Your card is dealt from your picks. You&apos;ll see it when the show starts.</p>
           <button type="button" className="btn2 btn2--gold btn2--lg" onClick={onClose}>Done</button>
