@@ -289,13 +289,9 @@ button.tile:active .tile__face { transform: translateY(1.5px); }
 
 .pack-tile__text { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 0 var(--sp-md) var(--sp-md); }
 .pack-tile__name { font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.2; color: var(--bone);
-  min-height: 2.4em; display: flex; align-items: flex-end; text-wrap: balance; padding-right: 30px; overflow: hidden; }
-.pack-tile__meta { padding-right: 34px; font-size: 13px; font-weight: 600; color: rgba(255, 246, 224, 0.68); font-variant-numeric: tabular-nums; }
+  min-height: 2.4em; display: flex; align-items: flex-end; text-wrap: balance; overflow: hidden; }
+.pack-tile__meta { font-size: 13px; font-weight: 600; color: rgba(255, 246, 224, 0.68); font-variant-numeric: tabular-nums; }
 
-.pack-tile__play { position: absolute; right: var(--sp-md); bottom: calc(var(--sp-md) - 4px); width: 28px; height: 28px;
-  display: grid; place-items: center; border-radius: 50%; background: var(--on-air); color: var(--bone);
-  box-shadow: 0 0 10px rgba(240, 65, 47, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-.pack-tile__play svg { margin-left: 2px; }
 
 .pack-tile--make { background: rgba(255, 255, 255, 0.03); box-shadow: none; border: 1.5px dashed var(--hairline-strong); }
 .pack-tile--make::before { display: none; }

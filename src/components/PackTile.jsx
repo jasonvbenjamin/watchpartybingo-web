@@ -1,6 +1,5 @@
 // One tile of Tonight's guide: the pack's 3D art lit on its own room colour,
-// the name and size underneath, and a small on-air play badge. The whole tile
-// is the tap target (it opens the pack, where Host and Play solo live).
+// the name and size underneath. The whole tile is the tap target (it opens the pack, where Host and Play solo live).
 
 import { Link } from '../router'
 import { PackIcon } from './PackIcon'
@@ -22,9 +21,6 @@ export default function PackTile({ genre, to = paths.pack(genre.slug) }) {
       <span className="pack-tile__text">
         <span className="pack-tile__name">{genre.name}</span>
         <span className="pack-tile__meta">{genre.tropeCount} tropes</span>
-      </span>
-      <span className="pack-tile__play" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
       </span>
     </Link>
   )
