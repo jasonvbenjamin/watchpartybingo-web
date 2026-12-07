@@ -2,8 +2,9 @@
 //
 // LIVE tag and profile; the wordmark and its promise; a Rejoin banner when a
 // game is live tonight; the TV asking guests for their code (most people on
-// this page are joining); a wide Host a game button; Tonight's guide (category chips, then a grid of pack tiles
-// ending in Make your own); a Templates link; the sponsor line. The primary
+// this page are joining); then hosting, which starts by picking a pack: a
+// search for a specific show, category chips, and a grid of pack tiles ending
+// in Make your own; a Templates link; the sponsor line. The primary
 // message: you can play all of this right here in the browser.
 
 import { useState } from 'react'
@@ -89,13 +90,19 @@ export default function Home() {
           </form>
         </TVSet>
 
-        <div className="host-wide">
-          <Button to={paths.host()} size="lg" block icon={<TvSparkle />}>Host a game</Button>
-          <p className="host-wide__note">Pick a show or a pack and invite friends.</p>
-        </div>
-
         <section className="guide" aria-labelledby="guide-h">
-          <RuledHeader><span id="guide-h">Tonight&apos;s guide</span></RuledHeader>
+          <div className="guide__head">
+            <span className="tv-hero__kicker">HOSTING?</span>
+            <RuledHeader><span id="guide-h">Pick a pack</span></RuledHeader>
+            <p className="guide__sub">Tap one to start a game for your friends.</p>
+          </div>
+          <Link to={paths.host()} className="guide__search" aria-label="Search a show or movie to host">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="2.6" fill="none" />
+              <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
+            <span>Hosting a specific show? Search it</span>
+          </Link>
           <div className="chip-rail" role="toolbar" aria-label="Filter packs">
             <Chip selected={category === null} onClick={() => setCategory(null)}>All</Chip>
             {DECK_CATEGORIES.map((c) => (
@@ -125,12 +132,3 @@ export default function Home() {
   )
 }
 
-function TvSparkle() {
-  return (
-    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-      <rect x="2.5" y="6" width="19" height="13" rx="3" stroke="currentColor" strokeWidth="2.2" fill="none" />
-      <path d="M8 3.2 12 6l4-2.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <path d="M12 9.3l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor" />
-    </svg>
-  )
-}
