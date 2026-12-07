@@ -2,9 +2,9 @@
 //
 // LIVE tag and profile; the wordmark and its promise; a Rejoin banner when a
 // game is live tonight; the TV with tonight's game and "Host a game"; the code
-// row; one search; Tonight's guide (category chips + a row per pack + Make your
-// own); the utility row; the sponsor line. The primary message: you can play
-// all of this right here in the browser.
+// row; one search; Tonight's guide (category chips, then a grid of pack tiles
+// ending in Make your own); a Templates link; the sponsor line. The primary
+// message: you can play all of this right here in the browser.
 
 import { useState } from 'react'
 import { Link, useNavigate } from '../router'
@@ -16,7 +16,7 @@ import ThemedRoom from '../components/ThemedRoom'
 import OnAirTag from '../components/OnAirTag'
 import TVSet from '../components/TVSet'
 import MiniBingoCard from '../components/MiniBingoCard'
-import ChannelRow from '../components/ChannelRow'
+import PackTile, { MakeTile } from '../components/PackTile'
 import Chip from '../components/Chip'
 import RuledHeader from '../components/RuledHeader'
 import RoundIconButton from '../components/RoundIconButton'
@@ -111,33 +111,18 @@ export default function Home() {
               <Chip key={c.id} emoji={c.emoji} selected={category === c.id} onClick={() => setCategory(c.id)}>{c.title}</Chip>
             ))}
           </div>
-          <div className="guide__rows">
-            {decksIn(genres, category).map((g) => <ChannelRow key={g.slug} genre={g} />)}
+          <div className="guide__grid">
+            {decksIn(genres, category).map((g) => <PackTile key={g.slug} genre={g} />)}
             {category === null && (
-              <Link to={paths.create()} className="make-row" aria-label="Make your own pack">
-                <span className="make-row__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="24" height="24">
-                    <path d="M4 20 15 9m-2-2 4 4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-                    <path d="M18 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM8 3l.6 1.4L10 5l-1.4.6L8 7l-.6-1.4L6 5l1.4-.6z" fill="currentColor" />
-                  </svg>
-                </span>
-                <span className="make-row__text">
-                  <span className="make-row__title">Make your own</span>
-                  <span className="make-row__sub">{MAGIC_MAKER_ENABLED ? 'Square by square, or Magic Maker' : 'Square by square'}</span>
-                </span>
-              </Link>
+              <MakeTile to={paths.create()} sub={MAGIC_MAKER_ENABLED ? 'Square by square, or Magic Maker' : 'Square by square'} />
             )}
           </div>
         </section>
 
-        <nav className="utility-row" aria-label="More">
-          <Link to={paths.create()} className="utility-tile">
-            <span aria-hidden="true">✎</span> Create
-          </Link>
-          <Link to={paths.templates()} className="utility-tile">
-            <span aria-hidden="true">❏</span> Templates
-          </Link>
-        </nav>
+        <Link to={paths.templates()} className="more-link">
+          <span>Templates and saved cards</span>
+          <span className="more-link__chev" aria-hidden="true">›</span>
+        </Link>
 
         <AppStoreMention />
         <p className="sponsor">Free to play thanks to your friends at MatchMyLogic.com</p>
