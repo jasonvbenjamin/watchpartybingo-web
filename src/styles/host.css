@@ -229,3 +229,57 @@
 .wrap-confirm h2 { margin: 0; font-family: var(--display); font-size: 22px; color: var(--cream); }
 .wrap-confirm p { margin: 0 0 6px; }
 .wrap-confirm__emoji { font-size: 40px; }
+
+/* MOCK looks for a pack's trope list (PackTropes.jsx). */
+/* 1. Collectible flip cards */
+.tcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 560px) { .tcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tcard { position: relative; width: 100%; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; font: inherit; color: inherit;
+  cursor: pointer; transform-style: preserve-3d; transition: transform .45s var(--ease-out); }
+.tcard.is-flipped { transform: rotateY(180deg); }
+.tcard:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; border-radius: 18px; }
+.tcard__face { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 10px 14px; overflow: hidden;
+  border: 1px solid var(--hairline-strong); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.tcard__front { justify-content: flex-end; gap: 8px;
+  background: radial-gradient(90% 70% at 50% 30%, rgba(255, 255, 255, .22), transparent 70%), linear-gradient(180deg, var(--tile), var(--room)); }
+.tcard__back { transform: rotateY(180deg); justify-content: center; gap: 8px; background: linear-gradient(180deg, var(--tile), var(--room)); }
+.tcard__no { position: absolute; top: 10px; left: 12px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--lit); font-variant-numeric: tabular-nums; }
+.tcard__art { flex: 1; width: 100%; display: grid; place-items: center; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45)); }
+.tcard__art .trope-icon--art { width: 82%; height: auto; }
+.tcard__art .trope-icon--emoji { font-size: 64px; line-height: 1; }
+.tcard__name { font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.15; color: var(--bone); text-wrap: balance; }
+.tcard__name--sm { font-size: 14px; color: var(--lit); }
+.tcard__desc { font-size: 13px; line-height: 1.4; color: var(--text); text-wrap: pretty; }
+.tcard__hint { font-size: 11px; color: var(--text-tertiary); }
+
+/* 2. Art tiles like the board */
+.ttiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .ttiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ttile { width: 100%; aspect-ratio: 1; border: 0; border-radius: 14px; padding: 8px 6px; font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; color: var(--tile-text);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0)), var(--tile);
+  box-shadow: 0 4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .16); transition: transform .15s var(--ease-spring); }
+.ttile:active { transform: translateY(2px) scale(.98); }
+.ttile:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.ttile__art { flex: 1; width: 100%; display: grid; place-items: center; }
+.ttile__art .trope-icon--art { width: 72%; height: auto; }
+.ttile__art .trope-icon--emoji { font-size: 34px; }
+.ttile__name { font-family: var(--display); font-weight: 800; font-size: 12px; line-height: 1.15; text-align: center; text-wrap: balance; }
+
+/* 3. The reel: swipeable hero cards */
+.treel { margin: 0 calc(-1 * var(--sp-lg, 16px)); }
+.treel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sp-lg, 16px) 16px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.treel__track::-webkit-scrollbar { display: none; }
+.treel__card { flex: 0 0 78%; max-width: 340px; scroll-snap-align: center; border-radius: 24px; padding: 20px 18px 22px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 380px;
+  background: radial-gradient(100% 60% at 50% 20%, rgba(255, 255, 255, .22), transparent 70%), linear-gradient(180deg, var(--tile), var(--room));
+  border: 1px solid var(--hairline-strong); box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.treel__art { width: 64%; display: grid; place-items: center; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.treel__art .trope-icon--art { width: 100%; height: auto; }
+.treel__art .trope-icon--emoji { font-size: 96px; line-height: 1.1; }
+.treel__name { margin: 6px 0 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; color: var(--bone); text-wrap: balance; }
+.treel__desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
+.treel__count { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .tcard, .ttile { transition: none; } }
