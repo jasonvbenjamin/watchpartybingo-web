@@ -17,7 +17,8 @@ const LETTERS = ['B', 'I', 'N', 'G', 'O']
  * @param {Set<number>|number[]} props.marked   marked cell indices (FREE implied)
  * @param {Object<number,number>} [props.taps]  dab counts per cell index
  * @param {Set<number>} [props.winning]    cells in the winning line (gold ring)
- * @param {Set<number>} [props.targets]    cells that would finish your bingo
+ * @param {Set<number>} [props.targets]    cells that would finish your bingo (or, in the second wave, a bonus line)
+ * @param {Set<number>} [props.finale]     finale squares (bonus points): a gold ribbon
  * @param {Object<number,string>} [props.winks] cell → friend's name
  * @param {string} [props.styleId]         pack id for trope art
  * @param {(i:number)=>void} [props.onTap] omit for a read-only board
@@ -27,7 +28,7 @@ const LETTERS = ['B', 'I', 'N', 'G', 'O']
  * @param {'full'|'compact'} [props.size]
  */
 export default function Board({
-  card = [], tropes = [], marked, taps = {}, winning, targets, winks = {}, styleId,
+  card = [], tropes = [], marked, taps = {}, winning, targets, finale, winks = {}, styleId,
   onTap, masthead = true, animate = true, glow = false, size = 'full', className = '',
 }) {
   const markedSet = marked instanceof Set ? marked : new Set(marked || [])
@@ -45,6 +46,7 @@ export default function Board({
           return (
             <Tile key={i} trope={trope} free={free} marked={free || markedSet.has(i)}
               tapCount={free ? 0 : (taps[i] || 0)} winning={!!winning?.has?.(i)} target={!!targets?.has?.(i)}
+              finale={!free && !!finale?.has?.(i)}
               wink={winks[i]} styleId={styleId} animate={animate}
               onClick={onTap && !free ? () => onTap(i) : undefined} />
           )

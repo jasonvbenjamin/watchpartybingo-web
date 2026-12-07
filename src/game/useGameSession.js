@@ -12,6 +12,10 @@ import {
 } from '../lib/supabase'
 import { buildCard, hasBingo, squaresAway, FREE_INDEX, WANT_CAP, effectiveAvoidCap } from '../lib/bingo'
 import { buzz, chime, humanize, roomPrize } from '../lib/game'
+import {
+  blowoutOn, waveOpen, finaleIndices, isFinale, bonusFor, linesDone, nextLineTargets, nextLineAway,
+  FINALE_PER_CARD, FINALE_BONUS, WAVE_LINE_BONUS, BLACKOUT_BONUS,
+} from '../lib/blowout'
 import { startGame as rpcStartGame, endGame as rpcEndGame, approveWinner as rpcApprove, rejectWinner as rpcReject, createRematch } from '../lib/host'
 import { useNavigate } from '../router'
 import { paths } from '../routes'
@@ -20,6 +24,12 @@ import { ContentFilter, isBlockedFor } from '../lib/safety'
 import { recordGame, recordRecentShow, packSlugForTheme } from '../lib/profile'
 
 export const NAME_KEY = 'wpb-player-name'
+
+/** Deal extras for rooms with finale squares: a couple on every card. */
+function finaleDeal(game) {
+  if (!blowoutOn(game)) return {}
+  return { ensure: finaleIndices(game?.custom_tropes || []), ensureCount: FINALE_PER_CARD }
+}
 export const LAST_KEY = 'wpb-last-game'
 /// A game is a NIGHT, not an account. We remember the code you're playing so a
 /// reload drops you back at the join screen with it filled in, but only for the
@@ -120,6 +130,30 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
   const iPending = !iWon && (game?.pending_winners || [])
     .some((w) => (w.user_id || '').toLowerCase() === (uid || '').toLowerCase())
   const oneAway = playing && !iWon && !won && myAway === 1
+  // The second half (lib/blowout): finale squares + the second wave.
+  const blowout = blowoutOn(game)
+  const wave = playing && waveOpen(game)
+  const finaleCells = useMemo(() => {
+    const out = new Set()
+    if (!blowout) return out
+    card.forEach((t, i) => { if (i !== FREE_INDEX && isFinale(tropes[t])) out.add(i) })
+    return out
+  }, [blowout, card, tropes])
+  const waveTargets = useMemo(() => (wave ? nextLineTargets(marked) : new Set()), [wave, marked])
+  const waveAway = wave ? nextLineAway(marked) : 0
+  const bonus = useMemo(() => bonusFor({ game, card, marked }), [game, card, marked])
+  /// The "Second wave" moment: once per game per device, when it opens on your watch.
+  const [waveSplash, setWaveSplash] = useState(false)
+  const waveSeen = useRef(null)
+  useEffect(() => {
+    if (!wave || !game?.id) return
+    if (waveSeen.current === game.id) return
+    waveSeen.current = game.id
+    const k = `wpb-wave-${game.id}`
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1') } catch { /* show it anyway */ }
+    setWaveSplash(true)
+    buzz([0, 40, 30, 40, 30, 90])
+  }, [wave, game?.id])
   const me = players.find((p) => (p.user_id || '').toLowerCase() === (uid || '').toLowerCase())
   /// The draft window: until your first dab (marked always holds FREE). Mirrors
   /// the server: set_card only accepts a re-deal while `marked` is empty.
@@ -141,7 +175,7 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     }
     setDraftWant(w); setDraftAvoid(a)
     try { localStorage.setItem(`wpb-draft-${game.id}`, JSON.stringify({ want: w, avoid: a })) } catch { /* ignore */ }
-    const c = buildCard(game.id, tropes.length, { want: w, avoid: a, fresh: true, seedKey: `${game.id}|${uid}` })
+    const c = buildCard(game.id, tropes.length, { want: w, avoid: a, fresh: true, seedKey: `${game.id}|${uid}`, ...finaleDeal(game) })
     setCard(c)
     // Re-publish in order; the server accepts it while un-marked (0016/0017).
     rpcChain.current = rpcChain.current.then(() => storeCard(game.id, c)).catch(() => {})
@@ -154,8 +188,8 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
   const localPts = useMemo(() => {
     const dabs = [...marked].filter((x) => x !== FREE_INDEX).length
     const repeats = Object.values(taps).reduce((sum, n) => sum + Math.max(0, n - 1), 0)
-    return { total: dabs + photoCount * 2 + repeats, dabs, snaps: photoCount, repeats }
-  }, [marked, taps, photoCount])
+    return { total: dabs + photoCount * 2 + repeats + bonus.total, dabs, snaps: photoCount, repeats, bonus: bonus.total }
+  }, [marked, taps, photoCount, bonus.total])
   const myScore = me?.score ?? localPts.total
   liveOnRef.current = liveOn
   useEffect(() => { if (oneAway) buzz(25) }, [oneAway])
@@ -280,7 +314,7 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
       try { savedDraft = { want: [], avoid: [], ...JSON.parse(localStorage.getItem(`wpb-draft-${g.id}`) || '{}') } } catch { /* ignore */ }
       setDraftWant(savedDraft.want); setDraftAvoid(savedDraft.avoid)
       const myCard = ps.card?.length === 25 ? ps.card : buildCard(g.id, (g.custom_tropes || []).length || 25,
-        { want: savedDraft.want, avoid: savedDraft.avoid, seedKey: `${g.id}|${id}` })
+        { want: savedDraft.want, avoid: savedDraft.avoid, seedKey: `${g.id}|${id}`, ...finaleDeal(g) })
       setCard(myCard)
       storeCard(g.id, myCard) // publish once so others can peek from the leaderboard
       // Rejoining must restore the board we already have: join_game returns the
@@ -414,6 +448,12 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     buzz(kind === 'snap' ? 28 : 14)
     session.current?.pulse?.({ userId: uid, name, squareIndex: i, text: tropes[card[i]]?.text, kind })
     const already = marked.has(i)
+    if (!already && blowout && !game?.preview) {
+      const after = new Set(marked); after.add(i)
+      if (finaleCells.has(i)) toast(`🎬 Finale square! +${FINALE_BONUS}`)
+      if (wave && linesDone(after) > Math.max(1, linesDone(marked))) toast(`🌊 Bonus line! +${WAVE_LINE_BONUS}`)
+      if (wave && after.size >= 25 && marked.size < 25) toast(`💥 BLACKOUT! +${BLACKOUT_BONUS}`)
+    }
     setMarked((prev) => {
       const next = new Set(prev)
       if (!already) { next.add(i); persistMark(next) }
@@ -537,6 +577,8 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     // game state
     uid, game, players, card, marked, taps, tropes, pattern, playing, finished, winners, me,
     myAway, myScore, localPts, iWon, iPending, oneAway, won, conn, pulses,
+    // the second half
+    blowout, wave, waveTargets, waveAway, finaleCells, bonus, waveSplash, setWaveSplash,
     // draft
     canDraft, draftWant, draftAvoid, draftOpen, setDraftOpen, toggleDraft,
     wantCap: WANT_CAP, avoidCap: effectiveAvoidCap(tropes.length),

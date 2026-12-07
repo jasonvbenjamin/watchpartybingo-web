@@ -182,6 +182,9 @@
 .pattern-detail__text { display: flex; flex-direction: column; gap: 2px; }
 .required-tag { font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 999px; color: var(--ink-black); background: var(--mustard); }
 .required-tag.ok { background: rgba(79, 203, 130, 0.2); color: var(--success); }
+.room-note { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.room-note__icon { font-size: 22px; }
+.room-note > span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .stepper { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 16px; font-weight: 700; }
 .stepper__btns { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline-strong); }
 .stepper__btns button { width: 46px; height: 34px; border: 0; background: var(--surface-09); color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer; }

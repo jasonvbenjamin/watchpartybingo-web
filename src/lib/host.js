@@ -31,19 +31,34 @@ export function themePayload(genre) {
   }
 }
 
-/** [Trope] as iOS encodes it: emoji, text, and description only when present. */
+/** Every room holds this many. No setting: the host never has to guess the guest list. */
+export const ROOM_SIZE = 30
+/** What the server took before it learned 30 (create_game capped at 24). */
+const LEGACY_ROOM_SIZE = 24
+
+/** [Trope] as iOS encodes it: emoji, text, and description only when present.
+ *  `finale: true` rides along on ending squares (bonus points); iOS ignores it. */
 export function tropesPayload(tropes = []) {
   return tropes.map((t) => {
     const o = { emoji: String(t.emoji ?? ''), text: String(t.text ?? '') }
     if (t.description) o.description = String(t.description)
+    if (t.finale === true) o.finale = true
     return o
   })
+}
+
+/** create_game at ROOM_SIZE; if the server still caps rooms lower, take its max. */
+async function createGameRPC(params) {
+  let res = await supabase.rpc('create_game', { ...params, p_max_players: ROOM_SIZE })
+  if (res.error && String(res.error.message || '').includes('invalid_max_players')) {
+    res = await supabase.rpc('create_game', { ...params, p_max_players: LEGACY_ROOM_SIZE })
+  }
+  return res
 }
 
 function rpcError(error, fallback) {
   const m = String(error?.message || '').toLowerCase()
   if (m.includes('not_authenticated')) return 'Hang on, still getting you signed in. Try again.'
-  if (m.includes('invalid_max_players')) return 'Pick between 2 and 24 players.'
   if (m.includes('not_host')) return 'Only the host can do that.'
   if (m.includes('fetch') || m.includes('network')) return 'No connection right now. Try again in a moment.'
   return fallback
@@ -54,13 +69,12 @@ function rpcError(error, fallback) {
  * Mirrors createRoom: genre id null (the pack travels on the row), invite-only
  * for 1.0, then the host's per-game name (best-effort, never blocks entry).
  */
-export async function createGame({ genre, pattern, maxPlayers, watching, showRef, hostName }) {
+export async function createGame({ genre, pattern, watching, showRef, hostName }) {
   await ensureSession()
-  const { data, error } = await supabase.rpc('create_game', {
+  const { data, error } = await createGameRPC({
     p_genre_id: null,
     p_pattern: pattern,
     p_is_public: false,
-    p_max_players: maxPlayers,
     p_theme: themePayload(genre),
     p_custom_tropes: tropesPayload(genre.tropes),
     p_watching: watching ?? null,
@@ -113,17 +127,16 @@ export async function setNextGame(gameId, nextCode) {
 
 /**
  * "Run it back": a new room with the finished game's exact pack (its theme and
- * custom_tropes as stored, not re-derived), pattern, size, title and show, the
+ * custom_tropes as stored, not re-derived), pattern, title and show, the
  * same host name and prize. Then the old game learns the new code so everyone
  * still on the wrap screen can hop over. Returns the new games row.
  */
 export async function createRematch(oldGame, { hostName, prize } = {}) {
   await ensureSession()
-  const { data, error } = await supabase.rpc('create_game', {
+  const { data, error } = await createGameRPC({
     p_genre_id: null,
     p_pattern: oldGame.pattern || 'line',
     p_is_public: false,
-    p_max_players: oldGame.max_players ?? 8,
     p_theme: oldGame.theme,
     p_custom_tropes: oldGame.custom_tropes,
     p_watching: oldGame.watching ?? null,

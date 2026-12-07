@@ -16,11 +16,14 @@
 // most one. Ties go to the earlier bingo, then the name (A to Z).
 
 import { FREE_INDEX, squaresAway } from './bingo'
+import { isFinale, linesDone } from './blowout'
 
 const key = (x) => String(x || '').toLowerCase()
 
 export const AWARD_COPY = {
   first: { emoji: '⚡', title: 'First to Bingo', line: 'Called it before anyone.' },
+  wave: { emoji: '🌊', title: 'Wave Rider', line: 'One line was never the plan.' },
+  finale: { emoji: '🎬', title: 'Stayed for the Ending', line: 'Here for the kiss, not the credits.' },
   eagle: { emoji: '🦅', title: 'Eagle Eye', line: 'Spotted the most squares.' },
   square: { emoji: '🔁', line: "Couldn't stop seeing it" },
   paparazzi: { emoji: '📸', title: 'Paparazzi', line: 'Got it all on camera.' },
@@ -59,7 +62,11 @@ export function computeAwards({ players = [], winners = [], pattern = 'line', tr
   const rows = players.filter((p) => p?.user_id).map((p) => {
     const id = key(p.user_id)
     const win = winOrder.has(id) ? winOrder.get(id) : Infinity
-    return { id, p, win, name: key(p.name), dabs: dabsOf(p), snaps: Number(p.photos_taken) || 0, top: topSquare(p) }
+    const card = Array.isArray(p.card) && p.card.length === 25 ? p.card : null
+    const marked = Array.isArray(p.marked) ? p.marked : []
+    const finale = card ? marked.filter((i) => i !== FREE_INDEX && isFinale(tropes[card[i]])).length : 0
+    return { id, p, win, name: key(p.name), dabs: dabsOf(p), snaps: Number(p.photos_taken) || 0, top: topSquare(p),
+      lines: linesDone(marked), finale }
   })
   // Earliest bingo, then name, then id so two "Sam"s still settle the same way everywhere.
   const tieBreak = (a, b) => (a.win - b.win) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
@@ -71,6 +78,12 @@ export function computeAwards({ players = [], winners = [], pattern = 'line', tr
 
   // First to Bingo
   if (winners.length) give(rows.find((r) => r.win === 0), { id: 'first', ...AWARD_COPY.first })
+
+  // Wave Rider: most lines (two or more) once the room had a bingo
+  if (winners.length) give(best(open().filter((r) => r.lines >= 2), (r) => r.lines), { id: 'wave', ...AWARD_COPY.wave })
+
+  // Stayed for the Ending: most finale squares
+  give(best(open().filter((r) => r.finale >= 1), (r) => r.finale), { id: 'finale', ...AWARD_COPY.finale })
 
   // Eagle Eye: most squares dabbed
   const eagle = best(open().filter((r) => r.dabs > 0), (r) => r.dabs)

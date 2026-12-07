@@ -14,7 +14,7 @@ import { getGenre } from '../lib/genres'
 import { themeForGenre } from '../lib/theme'
 import { ContentFilter } from '../lib/safety'
 import { getCustomCard, cardToGenre } from '../lib/customCards'
-import { createGame, setGamePrize } from '../lib/host'
+import { createGame, setGamePrize, ROOM_SIZE } from '../lib/host'
 import { readStagedShow, recordShow, searchShows, isMovie, showSubtitle, showKey } from '../lib/shows'
 import { NAME_KEY, writeLastGame } from '../game/useGameSession'
 import ThemedRoom from '../components/ThemedRoom'
@@ -32,8 +32,6 @@ export const PATTERNS = [
   { id: 'blackout', name: 'Blackout', detail: 'Every single square on the card', cells: Array.from({ length: 25 }, (_, i) => i) },
 ]
 const WATCH_IDEAS = ['Season finale', 'Reunion special', 'Movie night double feature', 'Sunday football']
-const MIN_PLAYERS = 2
-const MAX_PLAYERS = 24
 
 export function PatternGlyph({ cells, size = 5 }) {
   const on = new Set(cells)
@@ -64,7 +62,6 @@ export default function HostSetup() {
   const [pattern, setPattern] = useState('line')
   const [prize, setPrize] = useState('')
   const [hostName, setHostName] = useState(() => ContentFilter.limit(localStorage.getItem(NAME_KEY) || '', ContentFilter.nameLimit))
-  const [maxPlayers, setMaxPlayers] = useState(8)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -113,7 +110,7 @@ export default function HostSetup() {
     }
     setBusy(true); setError('')
     try {
-      const row = await createGame({ genre, pattern, maxPlayers, watching: resolvedWatching, showRef: show, hostName: trimmedName })
+      const row = await createGame({ genre, pattern, watching: resolvedWatching, showRef: show, hostName: trimmedName })
       localStorage.setItem(NAME_KEY, trimmedName)
       writeLastGame({ code: row.code, gameId: row.id, host: true })
       if (prize.trim()) {
@@ -242,14 +239,13 @@ export default function HostSetup() {
 
         <section className="host-stack">
           <h2 className="setup-label">Room</h2>
-          <div className="stepper panel-well">
-            <span><span aria-hidden="true">👥</span> Up to {maxPlayers} players</span>
-            <span className="stepper__btns">
-              <button type="button" onClick={() => setMaxPlayers((n) => Math.max(MIN_PLAYERS, n - 1))} disabled={maxPlayers <= MIN_PLAYERS} aria-label="Fewer players">−</button>
-              <button type="button" onClick={() => setMaxPlayers((n) => Math.min(MAX_PLAYERS, n + 1))} disabled={maxPlayers >= MAX_PLAYERS} aria-label="More players">+</button>
+          <div className="room-note panel-well">
+            <span className="room-note__icon" aria-hidden="true">👥</span>
+            <span>
+              <b>Room for {ROOM_SIZE}</b>
+              <span className="dim tiny">Invite only. Send the link to everyone on the couch.</span>
             </span>
           </div>
-          <p className="dim tiny">Invite only. Friends join with your link or code.</p>
         </section>
 
         {error && <p className="form-error" role="alert">{error}</p>}

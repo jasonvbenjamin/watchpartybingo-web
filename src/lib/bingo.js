@@ -101,7 +101,7 @@ export function effectiveAvoidCap(poolSize) {
  *  `seedKey` (game + player) makes the deal DETERMINISTIC: the same draft always
  *  produces the same card, so toggling a pick and toggling it back restores the
  *  exact board — and re-dealing can't be farmed for a better layout. */
-export function buildCard(gameId, tropeCount, { want = [], avoid = [], fresh = false, seedKey = '' } = {}) {
+export function buildCard(gameId, tropeCount, { want = [], avoid = [], fresh = false, seedKey = '', ensure = [], ensureCount = 0 } = {}) {
   const key = `wpb-card-${gameId}`
   if (!fresh) {
     try {
@@ -115,6 +115,13 @@ export function buildCard(gameId, tropeCount, { want = [], avoid = [], fresh = f
     : Math.random
   const wantSet = new Set(want.filter((i) => i >= 0 && i < tropeCount))
   const avoidSet = new Set(avoid.filter((i) => i >= 0 && i < tropeCount && !wantSet.has(i)))
+  // `ensure` (finale squares): put `ensureCount` of them on every card, picked
+  // by the same seeded roll, never one you benched, counting any you picked.
+  if (ensureCount > 0 && ensure.length) {
+    const have = ensure.filter((i) => wantSet.has(i)).length
+    const pool = shuffle(ensure.filter((i) => i >= 0 && i < tropeCount && !avoidSet.has(i) && !wantSet.has(i)), rand)
+    for (const i of pool.slice(0, Math.max(0, ensureCount - have))) wantSet.add(i)
+  }
   const rest = shuffle(Array.from({ length: tropeCount }, (_, i) => i)
     .filter((i) => !wantSet.has(i) && !avoidSet.has(i)), rand)
   let picks = [...wantSet].sort((a, b) => a - b).slice(0, CONTENT_SQUARES)

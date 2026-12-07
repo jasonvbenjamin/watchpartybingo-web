@@ -6,9 +6,11 @@ import { Sheet } from '../Sheet'
 import TropeIcon from '../TropeIcon'
 import { snapLabel } from '../../lib/device'
 
-export default function TileSheet({ trope, styleId, marked, tapCount = 0, onClose, onDab, onSnap }) {
+export default function TileSheet({ trope, styleId, marked, tapCount = 0, finale = false, onClose, onDab, onSnap }) {
   // A snap pays 2 for the photo, plus 1 for the square only if it's new.
-  const snapPts = marked ? 2 : 3
+  // A finale square pays 3 more the first time it's dabbed (lib/blowout).
+  const first = marked ? 0 : 1 + (finale ? 3 : 0)
+  const snapPts = 2 + first
   return (
     <Sheet onClose={onClose} className="tile-sheet" title={undefined}>
       <div className="tile-sheet__badge">
@@ -16,9 +18,10 @@ export default function TileSheet({ trope, styleId, marked, tapCount = 0, onClos
       </div>
       <h2>{trope?.text || 'Square'}</h2>
       <p className="def">{trope?.description || 'Spot it on screen, then dab it. Snap a photo of the room when it happens and it’s worth more.'}</p>
+      {finale && <div className="tile-sheet__finale">🎬 Finale square: +3 bonus the first time you dab it</div>}
       {tapCount > 1 && <div className="tile-sheet__count">Dabbed {tapCount}× so far</div>}
       <button className="action action-dab" onClick={onDab}>
-        <span>{marked ? '✓ Dab again' : 'Dab it'}</span><span className="pts">+1</span>
+        <span>{marked ? '✓ Dab again' : 'Dab it'}</span><span className="pts">+{marked ? 1 : first}</span>
       </button>
       <button className="action action-snap" onClick={onSnap}>
         <span>📸 {snapLabel()}</span><span className="pts">+{snapPts}</span>

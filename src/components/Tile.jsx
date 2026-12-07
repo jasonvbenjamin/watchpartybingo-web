@@ -91,7 +91,7 @@ function sparks(seed) {
  */
 export default function Tile({
   trope, free = false, marked = false, tapCount = 0, winning = false, target = false,
-  styleId, wink, onClick, animate = true,
+  finale = false, styleId, wink, onClick, animate = true,
 }) {
   const [pop, setPop] = useState(null)       // { id, big }
   const [splash, setSplash] = useState(null) // id
@@ -110,11 +110,12 @@ export default function Tile({
       // The square gives under your thumb, sparks fly, it springs back lit.
       const id = ++seq.current
       setPop({ id, big: true }); setSplash(id); setSquash(id)
+      if (finale) setPlus(id)
     } else if (tapCount > was.tapCount && tapCount > 1) {
       const id = ++seq.current
       setPop({ id, big: false }); setPlus(id)
     }
-  }, [marked, tapCount, free, animate])
+  }, [marked, tapCount, free, animate, finale])
 
   const seed = tileSeed(trope?.text || '')
   const tilt = seed % 2n === 0n ? 14 : -14
@@ -125,12 +126,12 @@ export default function Tile({
   const sizeClass = longest >= 14 ? ' tile--xs' : longest >= 12 ? ' tile--sm' : ''
 
   const Tag = onClick ? 'button' : 'div'
-  const label = free ? 'Free space, marked' : `${marked ? 'Marked' : 'Unmarked'}: ${text}${tapCount > 1 ? `, ${tapCount} taps` : ''}`
+  const label = free ? 'Free space, marked' : `${marked ? 'Marked' : 'Unmarked'}: ${text}${finale ? ', finale square, 3 bonus points' : ''}${tapCount > 1 ? `, ${tapCount} taps` : ''}`
 
   return (
     <Tag
       type={onClick ? 'button' : undefined}
-      className={`tile${marked || free ? ' is-lit' : ''}${free ? ' is-free' : ''}${winning ? ' is-winning' : ''}`
+      className={`tile${marked || free ? ' is-lit' : ''}${free ? ' is-free' : ''}${winning ? ' is-winning' : ''}${finale ? ' is-finale' : ''}`
         + `${target && !marked ? ' is-target' : ''}${pop ? ' is-popping' : ''}${sizeClass}`}
       onClick={onClick}
       aria-label={label}
@@ -148,6 +149,7 @@ export default function Tile({
         )}
       </span>
 
+      {finale && <span className="tile__finale" aria-hidden="true">FINALE</span>}
       {!free && tapCount > 1 && <span className="tile__badge" aria-hidden="true">{tapCount}×</span>}
       {wink && <span className="tile__wink" aria-hidden="true" title={`${wink} has this one too`}>{wink[0]?.toUpperCase()}</span>}
 
@@ -160,7 +162,8 @@ export default function Tile({
         </span>
       )}
       {plus && (
-        <span className="tile__plus" key={`p${plus}`} aria-hidden="true" onAnimationEnd={() => setPlus(null)}>+1</span>
+        <span className={`tile__plus${finale && tapCount <= 1 ? ' tile__plus--finale' : ''}`} key={`p${plus}`} aria-hidden="true"
+          onAnimationEnd={() => setPlus(null)}>{finale && tapCount <= 1 ? '+3' : '+1'}</span>
       )}
       {pop && (
         <span className={`dab-pop${pop.big ? '' : ' dab-pop--small'}`} key={`d${pop.id}`} aria-hidden="true"

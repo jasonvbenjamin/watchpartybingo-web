@@ -15,6 +15,9 @@ import { SafetyProvider } from '../components/safety/Safety'
 import ShareWinButton from '../components/game/ShareWinButton'
 import { displayNameFor, useBlockList } from '../lib/safety'
 import { FREE_INDEX } from '../lib/bingo'
+import { WaveSplash } from '../components/game/SecondWave'
+import { WAVE_LINE_BONUS } from '../lib/blowout'
+import '../styles/blowout.css'
 import Lobby from './Lobby'
 import Game from './Game'
 import Results from './Results'
@@ -50,7 +53,8 @@ export default function GameRoom({ s }) {
 
       {iWon && !finished && (
         <div className="win-banner">
-          🎉 BINGO{myRank >= 0 ? `, ${ordinal(myRank)} to bingo` : ''}. That spot is locked 🔒. Kick back, the show&apos;s not over.
+          🎉 BINGO{myRank >= 0 ? `, ${ordinal(myRank)} to bingo` : ''}. That spot is locked 🔒.{' '}
+          {s.wave ? `Second wave is on: every new line is +${WAVE_LINE_BONUS}.` : <>Kick back, the show&apos;s not over.</>}
           <div style={{ marginTop: 8 }}>
             <ShareWinButton compact kind="primary" card={card} tropes={tropes} marked={marked} pattern={s.pattern} theme={theme}
               playerName={s.name || s.me?.name} showName={game?.watching || game?.show_ref?.name || 'Watch Party Bingo'}
@@ -62,7 +66,8 @@ export default function GameRoom({ s }) {
       {!iWon && winners.length > 0 && !finished && (
         <div className="win-banner quiet" style={{ cursor: 'pointer' }} role="button" tabIndex={0}
           onClick={() => { const w = winners.find((x) => Array.isArray(x.card)); if (w) s.setViewWinner({ ...w, name: nameOf(w.user_id, w.name) }) }}>
-          🏆 {nameOf(winners[0]?.user_id, winners[0]?.name)} got bingo{winners.length > 1 ? ` (+${winners.length - 1} more)` : ''}. Second place is still up for grabs.
+          🏆 {nameOf(winners[0]?.user_id, winners[0]?.name)} got bingo{winners.length > 1 ? ` (+${winners.length - 1} more)` : ''}.{' '}
+          {s.wave ? `Second wave: your bingo still places, and every line after it is +${WAVE_LINE_BONUS}.` : 'Second place is still up for grabs.'}
         </div>
       )}
       {iPending && (
@@ -84,7 +89,7 @@ export default function GameRoom({ s }) {
 
       {s.sheet != null && (
         <TileSheet trope={tropes[card[s.sheet]]} styleId={theme.styleId} marked={marked.has(s.sheet)}
-          tapCount={s.taps[s.sheet] || 0} onClose={() => s.setSheet(null)}
+          tapCount={s.taps[s.sheet] || 0} finale={s.finaleCells?.has(s.sheet)} onClose={() => s.setSheet(null)}
           onDab={() => s.interact(s.sheet, 'dab')} onSnap={() => s.startSnap(s.sheet)} />
       )}
       {s.draftOpen && (
@@ -104,6 +109,9 @@ export default function GameRoom({ s }) {
         <WinnerCardSheet winner={s.viewWinner} tropes={tropes} styleId={theme.styleId} onClose={() => s.setViewWinner(null)} />
       )}
       {s.won && <Celebration />}
+      {s.waveSplash && !s.viewWinner && !finished && (
+        <WaveSplash iWon={iWon} winnerName={nameOf(winners[0]?.user_id, winners[0]?.name)} onClose={() => s.setWaveSplash(false)} />
+      )}
     </ThemedRoom>
     </SafetyProvider>
   )

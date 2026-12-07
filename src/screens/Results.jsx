@@ -14,6 +14,8 @@ import { computeAwards } from '../lib/awards'
 import { themeForPayload } from '../lib/theme'
 import { useSafety, SafetyButton, useSafetyContextMenu } from '../components/safety/Safety'
 import ShareWinButton from '../components/game/ShareWinButton'
+import RecapReel from '../components/game/RecapReel'
+import '../styles/blowout.css'
 import Button from '../components/Button'
 import { paths } from '../routes'
 import '../styles/results.css'
@@ -42,7 +44,8 @@ export default function Results({ s }) {
     })()
     return () => { live = false }
   }, [gameId, game?.preview])
-  const visibleSnaps = snaps.filter((x) => !isBlocked(x.user_id))
+  const visibleSnaps = useMemo(() => snaps.filter((x) => !isBlocked(x.user_id)), [snaps, isBlocked])
+  const [reelOpen, setReelOpen] = useState(false)
 
   const rows = players
     .map((p) => ({ p, win: winRank(p.user_id), score: p.score ?? 0, away: squaresAway(p.marked || [], pattern) }))
@@ -58,6 +61,11 @@ export default function Results({ s }) {
   const firstWinner = winners[0]
   const theme = themeForPayload(game?.theme, watching)
   const showName = watching || game?.show_ref?.name || 'Watch Party Bingo'
+  // The reel: blocked players' photos and names stay out, as everywhere else.
+  const reelData = useMemo(() => ({
+    snaps: visibleSnaps, players: players.filter((p) => !isBlocked(p.user_id)), winners, awards, pattern, showName,
+    tropes: s.tropes, nameOf: (id, n) => (key(id) === key(uid) ? 'You' : displayName(id, n)),
+  }), [visibleSnaps, players, winners, awards, pattern, showName, s.tropes, uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="wrap results">
@@ -88,6 +96,17 @@ export default function Results({ s }) {
             award={myAward} />
         )}
       </div>
+
+      {!game?.preview && (players.length > 1 || visibleSnaps.length > 0) && (
+        <button type="button" className="reel-cta" onClick={() => setReelOpen(true)}>
+          <span className="reel-cta__icon" aria-hidden="true">🎞️</span>
+          <span className="reel-cta__text">
+            <b>Watch the reel</b>
+            <span>{visibleSnaps.length > 0 ? `${visibleSnaps.length} ${visibleSnaps.length === 1 ? 'snap' : 'snaps'}, the awards, the final standings` : 'The awards and the final standings'}. Made to share.</span>
+          </span>
+          <span className="reel-cta__play" aria-hidden="true">▶</span>
+        </button>
+      )}
 
       {nextCode ? (
         <div className="next-round" role="status">
@@ -166,6 +185,7 @@ export default function Results({ s }) {
         <Button to={paths.home()} block>Done</Button>
       </div>
       <div className="toast">🍿 Thanks for playing. See you at the next watch party.</div>
+      {reelOpen && <RecapReel data={reelData} theme={theme} onClose={() => setReelOpen(false)} />}
     </div>
   )
 }
