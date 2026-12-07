@@ -9,9 +9,8 @@ import { useEffect, useRef, useState } from 'react'
 import TropeIcon from '../TropeIcon'
 
 const SWIPE_PX = 90
-// End-of-deck art, made with Higgsfield for every pack. PREVIEW ONLY: it loads
-// from Higgsfield's CDN until the PNG is copied into public/art.
-const DECK_DONE_ART = 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2pXq6wJdlvtQYVAIppUZwTx8/hf_20261207_203431_f5e1cbd2-40f2-4d68-9643-59cea2be1c5d.png'
+// End-of-deck art, made with Higgsfield to work for every pack.
+const DECK_DONE_ART = '/art/deck_done.webp'
 
 export default function DraftSheet({ tropes, styleId, want, avoid, canDraft, wantCap, avoidCap, onToggle, onClose }) {
   const total = tropes.length
