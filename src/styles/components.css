@@ -386,3 +386,13 @@ button.tile:active .tile__face { transform: translateY(1.5px); }
   color: var(--text-tertiary); text-decoration: none; font-size: 15px; font-weight: 600; transition: transform .18s var(--ease-spring); }
 .guide__search:active { transform: scale(0.98); }
 .guide__search:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+/* Join gate: the code that came with the link, shown once and locked. */
+.room-chip { display: flex; align-items: center; gap: var(--sp-sm); min-height: 52px; padding: 0 var(--sp-sm) 0 var(--sp-md);
+  border-radius: 14px; background: rgba(255, 200, 61, 0.10); border: 1.5px solid rgba(255, 200, 61, 0.45); }
+.room-chip__label { font-size: 13px; font-weight: 700; color: var(--text-dim); }
+.room-chip__code { flex: 1; min-width: 0; font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: 0.08em;
+  color: var(--mustard); }
+.room-chip__change { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+  color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.room-chip__change:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
