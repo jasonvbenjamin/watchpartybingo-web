@@ -69,3 +69,34 @@ export function TropeReel({ tropes, styleId }) {
     </div>
   )
 }
+
+/** The description's opening line ("Cue the snow."), or its first clause when it has none. */
+export function hookOf(desc = '') {
+  const first = desc.split(/(?<=[.!?])\s/)[0] || ''
+  if (first.length <= 48) return first
+  const clause = first.split(/[:,]/)[0]
+  return clause.length <= 48 ? `${clause}…` : ''
+}
+
+/** 1b. No-flip cards: art, name and the hook always showing; a tap opens the full read. */
+export function TropeHookCards({ tropes, styleId, onOpen }) {
+  return (
+    <ul className="tcards">
+      {tropes.map((t, i) => {
+        const hook = hookOf(t.description)
+        return (
+          <li key={`${i}${t.text}`}>
+            <button type="button" className="tcard tcard--hook" onClick={() => onOpen(t)}>
+              <span className="tcard__face tcard__front">
+                <span className="tcard__no">{String(i + 1).padStart(2, '0')}</span>
+                <span className="tcard__art"><TropeIcon trope={t} styleId={styleId} /></span>
+                <span className="tcard__name">{t.text}</span>
+                {hook && <span className="tcard__hook">{hook}</span>}
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

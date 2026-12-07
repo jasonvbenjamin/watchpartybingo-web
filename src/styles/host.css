@@ -283,3 +283,11 @@
 .treel__desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
 .treel__count { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .tcard, .ttile { transition: none; } }
+.tcard--hook { aspect-ratio: auto; height: 100%; }
+.tcard--hook .tcard__face { position: relative; inset: auto; height: 100%; min-height: 236px; gap: 4px; padding-bottom: 14px; }
+.tcard--hook .tcard__art { min-height: 128px; margin-top: 12px; }
+.tcard--hook .tcard__art .trope-icon--art { width: 72%; }
+.tcard__hook { font-size: 13px; line-height: 1.3; color: var(--text-dim); text-wrap: balance;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tcards li { display: flex; }
+.tcards li > .tcard { flex: 1; }

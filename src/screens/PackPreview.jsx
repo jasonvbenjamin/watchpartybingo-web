@@ -15,7 +15,7 @@ import ThemedRoom from '../components/ThemedRoom'
 import Board from '../components/Board'
 import { PackIcon } from '../components/PackIcon'
 import TropeIcon from '../components/TropeIcon'
-import { TropeCards, TropeTiles, TropeReel } from '../components/PackTropes'
+import { TropeCards, TropeHookCards, TropeTiles, TropeReel } from '../components/PackTropes'
 import Button from '../components/Button'
 import SiteFooter from '../components/SiteFooter'
 import { Sheet } from '../components/Sheet'
@@ -35,7 +35,7 @@ export default function PackPreview() {
   const [deal, setDeal] = useState(0)
   const [detail, setDetail] = useState(null)
   const [aboutShow, setAboutShow] = useState(false)
-  const look = params.get('look') // MOCK: cards | tiles | reel
+  const look = params.get('look') // MOCK: hooks | cards | tiles | reel
   const show = useMemo(() => readStagedShow(params.get('show'), state?.show), [params, state])
 
   useEffect(() => {
@@ -123,7 +123,8 @@ export default function PackPreview() {
           <section className="host-stack">
             <h2 className="setup-label">What&apos;s on the card</h2>
             <p className="dim tiny">All {n} tropes in this pack. Your card draws {CONTENT_SQUARES} at random.</p>
-            {look === 'cards' ? <TropeCards tropes={genre.tropes} styleId={theme.styleId} />
+            {look === 'hooks' ? <TropeHookCards tropes={genre.tropes} styleId={theme.styleId} onOpen={setDetail} />
+              : look === 'cards' ? <TropeCards tropes={genre.tropes} styleId={theme.styleId} />
               : look === 'tiles' ? <TropeTiles tropes={genre.tropes} styleId={theme.styleId} onOpen={setDetail} />
               : look === 'reel' ? <TropeReel tropes={genre.tropes} styleId={theme.styleId} />
               : (
