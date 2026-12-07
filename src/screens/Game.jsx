@@ -12,7 +12,7 @@ export default function Game({ s, styleId }) {
     <div className="board-area">
       {canDraft && (
         <button className="draft-banner" onClick={() => s.setDraftOpen(true)}>
-          ✨ New card. Make it yours before your first dab.
+          🃏 Pick your tropes before your first dab.
         </button>
       )}
       <ApprovalPanel s={s} />

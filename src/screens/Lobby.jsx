@@ -1,5 +1,5 @@
 // Waiting for the show (iOS Features/Multiplayer/LobbyView.swift): what you're
-// in the lobby of, the code and the invite, the draft row, the room summary,
+// in the lobby of, the code and the invite, Pick your tropes (the swipe deck), the room summary,
 // who's here. The host gets the pinned Start; guests get the waiting note.
 import { prettyPattern } from '../lib/game'
 import { themeForPayload } from '../lib/theme'
@@ -53,17 +53,17 @@ export default function Lobby({ s }) {
       </div>
 
       {canDraft && (
-        <button className={`draft-row${hasDraft ? ' active' : ''}`} onClick={() => s.setDraftOpen(true)}>
-          <span className="draft-row__icon">🃏</span>
-          <span className="draft-row__text">
-            <strong>Make your card yours</strong>
-            <span className="dim tiny">
+        <button type="button" className={`pick-row${hasDraft ? ' active' : ''}`} onClick={() => s.setDraftOpen(true)}>
+          <span className="pick-row__stack" aria-hidden="true"><span /><span /><span>🃏</span></span>
+          <span className="pick-row__text">
+            <strong>Pick your tropes</strong>
+            <span>
               {hasDraft
-                ? `${draftWant.length} picked · ${draftAvoid.length} benched`
-                : 'Pick a few squares you want, bench a few you don’t.'}
+                ? `Calling ${draftWant.length} · skipping ${draftAvoid.length}. Tap to change.`
+                : 'Swipe through tonight’s squares before the show. Takes a minute.'}
             </span>
           </span>
-          <span className="draft-row__chev">›</span>
+          <span className="pick-row__go">{hasDraft ? 'Edit' : 'Start'}</span>
         </button>
       )}
 
