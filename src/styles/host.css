@@ -292,24 +292,19 @@
 .tcards li { display: flex; }
 .tcards li > .tcard { flex: 1; }
 
-/* Elevated list */
-.tlist { list-style: none; margin: 0; padding: 0; border-radius: 20px; overflow: hidden;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)); border: 1px solid var(--hairline-strong); }
-.tlist li + li .tlist__row { border-top: 1px solid var(--hairline); }
-.tlist__row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 0; background: none;
-  font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 76px; }
-.tlist__row:active { background: rgba(255, 255, 255, .05); }
-.tlist__row:focus-visible { outline: 2px solid var(--cream); outline-offset: -2px; }
-.tlist__art { width: 56px; height: 56px; flex: none; border-radius: 14px; display: grid; place-items: center;
-  background: radial-gradient(80% 80% at 50% 30%, rgba(255, 255, 255, .2), transparent 70%), var(--tile);
+/* List as cards: art left third, text right two-thirds */
+.tlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tlist__card { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; align-items: center; padding: 14px 16px 14px 10px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03)); border: 1px solid var(--hairline-strong);
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .7); }
+.tlist__art { align-self: stretch; min-height: 104px; border-radius: 16px; display: grid; place-items: center;
+  background: radial-gradient(80% 70% at 50% 35%, rgba(255, 255, 255, .22), transparent 70%), var(--tile);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 0 var(--tile-edge); }
-.tlist__art .trope-icon--art { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
-.tlist__art .trope-icon--emoji { font-size: 28px; }
-.tlist__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.tlist__name { font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.2; color: var(--bone); }
-.tlist__hook { font-size: 14px; line-height: 1.35; color: var(--text-dim);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tlist__chev { flex: none; font-size: 22px; color: var(--text-tertiary); }
+.tlist__art .trope-icon--art { width: 84%; max-width: 120px; height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
+.tlist__art .trope-icon--emoji { font-size: 48px; }
+.tlist__text { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.tlist__name { font-family: var(--display); font-weight: 800; font-size: 17px; line-height: 1.2; color: var(--bone); text-wrap: balance; }
+.tlist__desc { font-size: 14px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
 
 /* View toggle */
 .tview { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid var(--hairline); }

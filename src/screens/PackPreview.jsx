@@ -130,7 +130,7 @@ export default function PackPreview() {
             {look === 'hooks' ? <TropeHookCards tropes={genre.tropes} styleId={theme.styleId} onOpen={setDetail} />
               : look === 'cards' ? <TropeCards tropes={genre.tropes} styleId={theme.styleId} />
               : look === 'tiles' ? <TropeTiles tropes={genre.tropes} styleId={theme.styleId} onOpen={setDetail} />
-              : !look ? (view === 'list' ? <TropeList tropes={genre.tropes} styleId={theme.styleId} onOpen={setDetail} />
+              : !look ? (view === 'list' ? <TropeList tropes={genre.tropes} styleId={theme.styleId} />
                 : <TropeReel tropes={genre.tropes} styleId={theme.styleId} />)
               : (
             <ul className="trope-list">

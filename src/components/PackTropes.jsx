@@ -101,25 +101,19 @@ export function TropeHookCards({ tropes, styleId, onOpen }) {
   )
 }
 
-/** Elevated list: art on a pack-coloured tile, the name, and the hook. Tap for the full read. */
-export function TropeList({ tropes, styleId, onOpen }) {
+/** List as cards: art large in the left third, name and the full description in the right two-thirds. */
+export function TropeList({ tropes, styleId }) {
   return (
     <ul className="tlist">
-      {tropes.map((t, i) => {
-        const hook = hookOf(t.description)
-        return (
-          <li key={`${i}${t.text}`}>
-            <button type="button" className="tlist__row" onClick={() => onOpen(t)}>
-              <span className="tlist__art"><TropeIcon trope={t} styleId={styleId} /></span>
-              <span className="tlist__text">
-                <span className="tlist__name">{t.text}</span>
-                {hook && <span className="tlist__hook">{hook}</span>}
-              </span>
-              <span className="tlist__chev" aria-hidden="true">›</span>
-            </button>
-          </li>
-        )
-      })}
+      {tropes.map((t, i) => (
+        <li key={`${i}${t.text}`} className="tlist__card">
+          <span className="tlist__art"><TropeIcon trope={t} styleId={styleId} /></span>
+          <span className="tlist__text">
+            <span className="tlist__name">{t.text}</span>
+            {t.description && <span className="tlist__desc">{t.description}</span>}
+          </span>
+        </li>
+      ))}
     </ul>
   )
 }
