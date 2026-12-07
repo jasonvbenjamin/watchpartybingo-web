@@ -43,3 +43,32 @@ export function MakeTile({ to, sub }) {
     </Link>
   )
 }
+
+/** The season's pack, lit up wide above the grid. Month (0-11) → pack slug. */
+const SEASONAL = { 11: 'holiday-romance', 0: 'live-football', 1: 'rom-coms', 2: 'live-basketball',
+  9: 'horror-movies', 10: 'holiday-romance' }
+export function seasonalPick(genres, date = new Date()) {
+  const slug = SEASONAL[date.getMonth()]
+  return slug ? genres.find((g) => g.slug === slug) || null : null
+}
+
+export function SpotlightTile({ genre, to = paths.pack(genre.slug) }) {
+  const st = stageOf(resolveStyle(genre || {}))
+  const stage = { '--tile-glow': st.thumbGlow, '--tile-room': st.stageRoom, '--tile-card': st.stageCard }
+  return (
+    <Link to={to} className="pack-tile spotlight" style={stage} aria-label={`Tonight's pick: ${genre.name}, ${genre.tropeCount} tropes`}>
+      <span className="spotlight__copy">
+        <span className="spotlight__kicker">Tonight&apos;s pick</span>
+        <span className="spotlight__name">{genre.name}</span>
+        <span className="pack-tile__meta">{genre.tropeCount} tropes</span>
+        <span className="btn2 btn2--sm spotlight__cta" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+          Host it
+        </span>
+      </span>
+      <span className="spotlight__stage" aria-hidden="true">
+        <PackIcon genre={genre} size={150} className="spotlight__art" />
+      </span>
+    </Link>
+  )
+}

@@ -16,7 +16,7 @@ import ThemedRoom from '../components/ThemedRoom'
 import OnAirTag from '../components/OnAirTag'
 import TVSet from '../components/TVSet'
 import MiniBingoCard from '../components/MiniBingoCard'
-import PackTile, { MakeTile } from '../components/PackTile'
+import PackTile, { MakeTile, SpotlightTile, seasonalPick } from '../components/PackTile'
 import Chip from '../components/Chip'
 import RuledHeader from '../components/RuledHeader'
 import RoundIconButton from '../components/RoundIconButton'
@@ -32,6 +32,7 @@ export default function Home() {
   const [code, setCode] = useState('')
   const [last] = useState(readLastGame)
   const [replayOpen, setReplayOpen] = useState(false)
+  const pick = category === null ? seasonalPick(genres) : null
 
   const submitJoin = (e) => {
     e?.preventDefault()
@@ -112,7 +113,8 @@ export default function Home() {
             ))}
           </div>
           <div className="guide__grid">
-            {decksIn(genres, category).map((g) => <PackTile key={g.slug} genre={g} />)}
+            {pick && <SpotlightTile genre={pick} />}
+            {decksIn(genres, category).filter((g) => g !== pick).map((g) => <PackTile key={g.slug} genre={g} />)}
             {category === null && (
               <MakeTile to={paths.create()} sub={MAGIC_MAKER_ENABLED ? 'Square by square, or Magic Maker' : 'Square by square'} />
             )}

@@ -305,6 +305,25 @@ button.tile:active .tile__face { transform: translateY(1.5px); }
 .more-link__chev { font-size: 20px; line-height: 1; color: var(--text-tertiary); }
 .more-link:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; border-radius: 8px; }
 
+/* Tonight's pick: the season's pack, wide across the top of the grid. */
+.spotlight { grid-column: 1 / -1; flex-direction: row; align-items: stretch; min-height: 168px;
+  background:
+    radial-gradient(70% 120% at 78% 45%, var(--tile-glow) 0%, transparent 62%),
+    linear-gradient(115deg, var(--tile-room) 0%, var(--tile-card) 100%); }
+.spotlight__copy { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px;
+  padding: var(--sp-lg); min-width: 0; z-index: 1; }
+.spotlight__kicker { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+  font-family: var(--display); font-weight: 800; font-size: 11px; letter-spacing: 0.4px; color: var(--bone); }
+.spotlight__name { margin-top: 4px; font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.08; color: var(--bone); text-wrap: balance; }
+.spotlight .pack-tile__meta { padding-right: 0; }
+.spotlight__cta { margin-top: var(--sp-sm); gap: 6px; }
+.spotlight__stage { position: relative; width: 44%; display: grid; place-items: center; }
+.spotlight__stage::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 12%; height: 10%; z-index: -1;
+  border-radius: 50%; background: rgba(0, 0, 0, 0.4); filter: blur(8px); }
+.spotlight__art { width: min(92%, 210px) !important; height: auto !important; aspect-ratio: 1; transform: rotate(-6deg);
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4)); transition: transform .3s var(--ease-spring); }
+@media (hover: hover) { .spotlight:hover .spotlight__art { transform: rotate(-2deg) scale(1.05); } }
+
 /* The chip rail runs off the right edge: fade it so the cut reads as "more". */
 .guide .chip-rail { -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent);
   padding-right: var(--sp-xl); }
