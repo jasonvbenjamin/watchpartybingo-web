@@ -55,7 +55,6 @@ export function TropeReel({ tropes, styleId }) {
 
   const card = (t, i, copy) => (
     <article key={`${copy || ''}${i}${t.text}`} className="treel__card" aria-hidden={copy ? 'true' : undefined}>
-      <span className="treel__no">{i + 1} of {n}</span>
       <span className="treel__art"><TropeIcon trope={t} styleId={styleId} /></span>
       <h3 className="treel__name">{t.text}</h3>
       {t.description && <p className="treel__desc">{t.description}</p>}

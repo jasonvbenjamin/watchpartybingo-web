@@ -6,7 +6,7 @@ import { useHoldToUndo } from '../components/useHoldToUndo'
 
 export default function Game({ s, styleId }) {
   const { canDraft, oneAway, pulses, card, tropes, marked, taps, playing } = s
-  // Hold a dabbed square (or right-click it) to undo, as on iOS.
+  // Hold a dabbed square (or right-click it) to take back its last dab, as on iOS.
   const holdProps = useHoldToUndo({ isMarked: (i) => marked.has(i), onUndo: s.unmark, enabled: playing })
   return (
     <div className="board-area">
