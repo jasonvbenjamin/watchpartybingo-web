@@ -3,13 +3,15 @@
 import { useState } from 'react'
 import TropeIcon from './TropeIcon'
 
-/** The reel: a swipeable row of big hero cards with the full description showing. */
-export function TropeReel({ tropes, styleId }) {
+/** The reel: a swipeable row of big hero cards with the full description showing.
+ *  It ends on a "That's the pack" card with the next steps, and never wraps around. */
+export function TropeReel({ tropes, styleId, onHost, onList }) {
   const [at, setAt] = useState(0)
+  const n = tropes.length
   const onScroll = (e) => {
     const el = e.currentTarget
-    const w = el.firstElementChild?.getBoundingClientRect().width || 1
-    setAt(Math.min(tropes.length - 1, Math.round(el.scrollLeft / (w + 12))))
+    const max = el.scrollWidth - el.clientWidth
+    setAt(max > 0 ? Math.round((el.scrollLeft / max) * n) : 0) // 0..n, n = the end card
   }
   return (
     <div className="treel">
@@ -21,8 +23,15 @@ export function TropeReel({ tropes, styleId }) {
             {t.description && <p className="treel__desc">{t.description}</p>}
           </article>
         ))}
+        <article className="treel__card treel__card--end">
+          <span className="treel__end-emoji" aria-hidden="true">🎬</span>
+          <h3 className="treel__name">That&apos;s the pack</h3>
+          <p className="treel__desc">All {n} tropes. Every card in the game draws from these.</p>
+          {onHost && <button type="button" className="treel__host" onClick={onHost}>📺 Host this pack</button>}
+          {onList && <button type="button" className="treel__list" onClick={onList}>See them all as a list</button>}
+        </article>
       </div>
-      <div className="treel__count">{at + 1} of {tropes.length} · swipe for more</div>
+      <div className="treel__count">{at >= n ? `That's all ${n}` : `${at + 1} of ${n} · swipe for more`}</div>
     </div>
   )
 }

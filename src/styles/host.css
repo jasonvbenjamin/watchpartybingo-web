@@ -261,3 +261,10 @@
   background: none; color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .tview__opt.is-on { background: rgba(255, 255, 255, .16); color: var(--text); }
 .tview__opt:focus-visible { outline: 2px solid var(--cream); outline-offset: 1px; }
+.treel__card--end { justify-content: center; gap: 12px; }
+.treel__end-emoji { font-size: 72px; line-height: 1; }
+.treel__host { width: 100%; min-height: 52px; margin-top: 8px; border: 0; border-radius: 999px; font: inherit; font-family: var(--display);
+  font-weight: 800; font-size: 17px; color: #fff; cursor: pointer; background: linear-gradient(180deg, #FF6B4A, #E2392A);
+  box-shadow: 0 6px 18px -6px rgba(226, 57, 42, .7); }
+.treel__list { border: 0; background: none; font: inherit; font-weight: 800; font-size: 14px; color: var(--text-dim); cursor: pointer; padding: 8px; }
+.treel__host:focus-visible, .treel__list:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
