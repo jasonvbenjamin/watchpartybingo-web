@@ -128,7 +128,7 @@ export default function PackPreview() {
             <p className="dim tiny">All {n} tropes in this pack. Your card draws {CONTENT_SQUARES} at random.</p>
             {view === 'list'
               ? <TropeList tropes={genre.tropes} styleId={theme.styleId} />
-              : <TropeReel tropes={genre.tropes} styleId={theme.styleId} onHost={host} onList={() => setView('list')} />}
+              : <TropeReel tropes={genre.tropes} styleId={theme.styleId} />}
           </section>
         )}
       </div>
