@@ -228,9 +228,7 @@
 /* The reel: swipeable hero cards */
 .treel { margin: 0 calc(-1 * var(--sp-lg, 16px)); }
 .treel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sp-lg, 16px) 36px;
-  /* Soft edges: side cards fade into whatever the page colour is, and the room under the cards keeps their shadow from being cut off. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+  /* Side cards stay fully visible so the swipe is easy to spot; the room under the cards keeps their shadow from being cut off. */
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .treel__track::-webkit-scrollbar { display: none; }
 .treel__card { flex: 0 0 78%; max-width: 340px; scroll-snap-align: center; border-radius: 24px; padding: 20px 18px 22px; text-align: center;

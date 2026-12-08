@@ -429,12 +429,14 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     setSheet(null)
   }
 
-  /// Hold a square (or right-click it) to undo a dab: iOS LiveGameModel.unmarkSquare.
-  /// The square comes off the board and its local count clears; the full set
-  /// goes to the server on the same chain as every mark. FREE never comes off.
+  /// Hold a square (or right-click it) to take back the last dab: iOS
+  /// LiveGameModel.unmarkSquare. A repeated square drops one count and stays
+  /// marked; a single dab comes off the board and the full set goes to the
+  /// server on the same chain as every mark. FREE never comes off.
   function unmark(i) {
     if (!playing || i === FREE_INDEX || !marked.has(i)) return
     buzz(10)
+    if ((taps[i] || 0) > 1) { setTaps((prev) => ({ ...prev, [i]: prev[i] - 1 })); return }
     const next = new Set(marked)
     next.delete(i)
     setMarked(next)

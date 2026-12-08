@@ -146,6 +146,8 @@ function SoloGame({ slug, genre, config, theme }) {
     setS((x) => {
       if (!x.marked.includes(i)) return x
       buzz(10)
+      // Take back only the last dab: a repeated square drops one count.
+      if ((x.taps[i] || 0) > 1) return { ...x, taps: { ...x.taps, [i]: x.taps[i] - 1 } }
       const taps = { ...x.taps }
       delete taps[i]
       return { ...x, marked: x.marked.filter((m) => m !== i), taps }

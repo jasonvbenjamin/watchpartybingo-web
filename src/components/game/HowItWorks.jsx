@@ -34,7 +34,7 @@ export default function HowItWorks() {
         <ul className="how-it-works__lines">
           <li>Tap a square when it happens on screen.</li>
           <li>Repeats score again.</li>
-          <li>Hold a square to undo.{desktop ? ' Right-click works too.' : ''}</li>
+          <li>Hold a square to take back your last dab.{desktop ? ' Right-click works too.' : ''}</li>
         </ul>
       </div>
       <button type="button" className="btn2 btn2--secondary btn2--sm how-it-works__ok" onClick={dismiss}>Got it</button>
