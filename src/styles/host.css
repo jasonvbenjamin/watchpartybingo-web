@@ -263,8 +263,6 @@
 .tview__opt.is-on { background: rgba(255, 255, 255, .16); color: var(--text); }
 .tview__opt:focus-visible { outline: 2px solid var(--cream); outline-offset: 1px; }
 .treel__card { position: relative; }
-.treel__no { position: absolute; top: 12px; right: 14px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .25);
-  font-size: 12px; font-weight: 800; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .treel__wrap { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 200, 61, .18); color: var(--mustard);
   animation: treel-wrap .3s var(--ease-spring) both; }
 @keyframes treel-wrap { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
