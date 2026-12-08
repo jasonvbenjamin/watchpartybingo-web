@@ -227,7 +227,10 @@
 /* Pack page trope views (PackTropes.jsx) */
 /* The reel: swipeable hero cards */
 .treel { margin: 0 calc(-1 * var(--sp-lg, 16px)); }
-.treel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sp-lg, 16px) 16px;
+.treel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sp-lg, 16px) 36px;
+  /* Soft edges: side cards fade into whatever the page colour is, and the room under the cards keeps their shadow from being cut off. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .treel__track::-webkit-scrollbar { display: none; }
 .treel__card { flex: 0 0 78%; max-width: 340px; scroll-snap-align: center; border-radius: 24px; padding: 20px 18px 22px; text-align: center;
@@ -239,7 +242,7 @@
 .treel__art .trope-icon--emoji { font-size: 96px; line-height: 1.1; }
 .treel__name { margin: 6px 0 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; color: var(--bone); text-wrap: balance; }
 .treel__desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
-.treel__count { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.treel__count { margin-top: -20px; text-align: center; font-size: 13px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
 /* List as cards: art left third, text right two-thirds */
 .tlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
