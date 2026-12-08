@@ -144,12 +144,6 @@
 .tonight-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px;
   background: var(--surface-09); border: 1px solid var(--outline); color: var(--text); font-weight: 800; font-size: 13px; cursor: pointer; }
 .pack-actions { display: flex; flex-direction: column; gap: 10px; }
-.trope-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.trope-row { display: flex; gap: var(--sp-md); align-items: flex-start; padding: var(--sp-md); border-radius: var(--r-button); background: var(--surface-06); }
-.trope-row__icon { width: 34px; flex: none; display: grid; place-items: center; font-size: 26px; }
-.trope-row__icon img { width: 34px; height: 34px; object-fit: contain; }
-.trope-row__text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text-dim); line-height: 1.4; }
-.trope-row__text b { font-size: 15px; color: var(--text); }
 .trope-sheet { text-align: center; }
 .trope-sheet h2 { text-align: center; }
 .trope-sheet__icon { display: grid; place-items: center; font-size: 44px; margin: 6px 0; }
@@ -229,3 +223,41 @@
 .wrap-confirm h2 { margin: 0; font-family: var(--display); font-size: 22px; color: var(--cream); }
 .wrap-confirm p { margin: 0 0 6px; }
 .wrap-confirm__emoji { font-size: 40px; }
+
+/* Pack page trope views (PackTropes.jsx) */
+/* The reel: swipeable hero cards */
+.treel { margin: 0 calc(-1 * var(--sp-lg, 16px)); }
+.treel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sp-lg, 16px) 16px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.treel__track::-webkit-scrollbar { display: none; }
+.treel__card { flex: 0 0 78%; max-width: 340px; scroll-snap-align: center; border-radius: 24px; padding: 20px 18px 22px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 380px;
+  background: radial-gradient(100% 60% at 50% 20%, rgba(255, 255, 255, .22), transparent 70%), linear-gradient(180deg, var(--tile), var(--room));
+  border: 1px solid var(--hairline-strong); box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.treel__art { width: 64%; display: grid; place-items: center; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.treel__art .trope-icon--art { width: 100%; height: auto; }
+.treel__art .trope-icon--emoji { font-size: 96px; line-height: 1.1; }
+.treel__name { margin: 6px 0 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; color: var(--bone); text-wrap: balance; }
+.treel__desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
+.treel__count { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+/* List as cards: art left third, text right two-thirds */
+.tlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tlist__card { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; align-items: center; padding: 14px 16px 14px 10px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03)); border: 1px solid var(--hairline-strong);
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .7); }
+.tlist__art { align-self: stretch; min-height: 104px; border-radius: 16px; display: grid; place-items: center;
+  background: radial-gradient(80% 70% at 50% 35%, rgba(255, 255, 255, .22), transparent 70%), var(--tile);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 0 var(--tile-edge); }
+.tlist__art .trope-icon--art { width: 84%; max-width: 120px; height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
+.tlist__art .trope-icon--emoji { font-size: 48px; }
+.tlist__text { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.tlist__name { font-family: var(--display); font-weight: 800; font-size: 17px; line-height: 1.2; color: var(--bone); text-wrap: balance; }
+.tlist__desc { font-size: 14px; line-height: 1.45; color: var(--text); text-wrap: pretty; }
+
+/* View toggle */
+.tview { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid var(--hairline); }
+.tview__opt { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: none; color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.tview__opt.is-on { background: rgba(255, 255, 255, .16); color: var(--text); }
+.tview__opt:focus-visible { outline: 2px solid var(--cream); outline-offset: 1px; }
