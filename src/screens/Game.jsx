@@ -2,6 +2,7 @@
 import Board from '../components/Board'
 import { ApprovalPanel, WrapCapsule } from '../components/host/HostControls'
 import HowItWorks from '../components/game/HowItWorks'
+import HeatLine from '../components/game/HeatLine'
 import { useHoldToUndo } from '../components/useHoldToUndo'
 
 export default function Game({ s, styleId }) {
@@ -17,6 +18,7 @@ export default function Game({ s, styleId }) {
       )}
       <ApprovalPanel s={s} />
       {oneAway && <div className="oneaway">🔥 One square from bingo</div>}
+      <HeatLine players={s.players} pattern={s.pattern} uid={s.uid} winners={s.winners} playing={playing} />
       <div className="pulse-slot" aria-live="polite">
         {pulses.length > 0 && <div className="pulse-pill" key={pulses[pulses.length - 1].id}>{pulses[pulses.length - 1].msg}</div>}
       </div>

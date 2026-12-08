@@ -121,9 +121,22 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     .some((w) => (w.user_id || '').toLowerCase() === (uid || '').toLowerCase())
   const oneAway = playing && !iWon && !won && myAway === 1
   const me = players.find((p) => (p.user_id || '').toLowerCase() === (uid || '').toLowerCase())
-  /// The draft window: until your first dab (marked always holds FREE). Mirrors
-  /// the server: set_card only accepts a re-deal while `marked` is empty.
-  const canDraft = !game?.preview && !finished && marked.size <= 1
+  /// The draft window: until your first dab (marked always holds FREE). Once
+  /// you've dabbed the card is sealed for good, latched like iOS hasEverMarked:
+  /// taking back your only dab must NOT reopen it (the server would accept a
+  /// re-deal again once `marked` is empty). Remembered per game across reloads.
+  const [everMarked, setEverMarked] = useState(false)
+  useEffect(() => {
+    if (!game?.id || game.preview) return
+    let sealed = marked.size > 1
+    try {
+      const key = `wpb-sealed-${game.id}`
+      if (sealed) localStorage.setItem(key, '1')
+      else sealed = localStorage.getItem(key) === '1'
+    } catch { /* ignore */ }
+    if (sealed) setEverMarked(true)
+  }, [game?.id, game?.preview, marked])
+  const canDraft = !game?.preview && !finished && !everMarked && marked.size <= 1
 
   function toggleDraft(i, kind) {
     if (!canDraft || !game) return

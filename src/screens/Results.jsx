@@ -122,7 +122,6 @@ export default function Results({ s }) {
               onClick={hasCard ? () => s.setViewWinner({ ...entry, name: shown }) : undefined}
               {...rowMenu(p.user_id, p.name)}>
               <div className="rank">{rankBadge(idx, win)}</div>
-              <div className="avatar">{(shown || '?')[0].toUpperCase()}</div>
               <div className="grow">
                 <div className="winner-row__name" style={self ? { fontWeight: 800 } : undefined}>{shown}</div>
                 {awards.get(key(p.user_id)) && (

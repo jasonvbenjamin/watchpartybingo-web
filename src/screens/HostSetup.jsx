@@ -15,6 +15,7 @@ import { themeForGenre } from '../lib/theme'
 import { ContentFilter } from '../lib/safety'
 import { getCustomCard, cardToGenre } from '../lib/customCards'
 import { createGame, setGamePrize } from '../lib/host'
+import { packHints } from '../lib/packHints'
 import { readStagedShow, recordShow, searchShows, isMovie, showSubtitle, showKey } from '../lib/shows'
 import { NAME_KEY, writeLastGame } from '../game/useGameSession'
 import ThemedRoom from '../components/ThemedRoom'
@@ -31,7 +32,6 @@ export const PATTERNS = [
   { id: 'x_pattern', name: 'X Pattern', detail: 'Both diagonals crossing the free space', cells: [0, 6, 12, 18, 24, 4, 8, 16, 20] },
   { id: 'blackout', name: 'Blackout', detail: 'Every single square on the card', cells: Array.from({ length: 25 }, (_, i) => i) },
 ]
-const WATCH_IDEAS = ['Season finale', 'Reunion special', 'Movie night double feature', 'Sunday football']
 const MIN_PLAYERS = 2
 const MAX_PLAYERS = 24
 
@@ -81,12 +81,13 @@ export default function HostSetup() {
   }, [slug, customId])
 
   const theme = useMemo(() => themeForGenre(genre || slug), [genre, slug])
+  const hints = packHints(genre?.slug || slug)
 
   // Type-ahead on "What are you watching?" (attaching a real show is a bonus,
   // never a gate: free text always works).
   useEffect(() => {
     const term = watching.trim()
-    if (show || term.length < 2 || WATCH_IDEAS.includes(watching)) { setResults([]); setSearching(false); return undefined }
+    if (show || term.length < 2 || hints.ideas.includes(watching)) { setResults([]); setSearching(false); return undefined }
     setSearching(true)
     let live = true
     const t = setTimeout(async () => {
@@ -181,11 +182,11 @@ export default function HostSetup() {
           <section className="host-stack">
             <h2 className="setup-label">What are you watching?</h2>
             <div className="big-field-wrap">
-              <input className="big-field" value={watching} placeholder="Season finale…" aria-label="What are you watching"
+              <input className="big-field" value={watching} placeholder={`${hints.watch}…`} aria-label="What are you watching"
                 onChange={(e) => setWatching(ContentFilter.limit(e.target.value, ContentFilter.titleLimit))} />
               {searching && <span className="spinner spinner--field" aria-label="Searching" />}
             </div>
-            <IdeaChips ideas={WATCH_IDEAS} value={watching} onPick={setWatching} verb="Watch" />
+            <IdeaChips ideas={hints.ideas} value={watching} onPick={setWatching} verb="Watch" />
             {results.length > 0 ? (
               <div className="show-rows panel-well">
                 {results.map((s) => (
@@ -227,7 +228,7 @@ export default function HostSetup() {
 
         <section className="host-stack">
           <h2 className="setup-label">Prize</h2>
-          <input className="field-row" value={prize} placeholder="Loser does the dishes… (optional)" aria-label="Prize"
+          <input className="field-row" value={prize} placeholder={`${hints.prize}… (optional)`} aria-label="Prize"
             onChange={(e) => setPrize(ContentFilter.limit(e.target.value, ContentFilter.titleLimit))} />
         </section>
 

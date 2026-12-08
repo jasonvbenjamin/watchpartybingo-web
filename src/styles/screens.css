@@ -225,3 +225,10 @@
   border-radius: 8px; background: var(--panel); border: 1px solid var(--hairline); }
 .draft-preview__cell.free { color: var(--gold); font-weight: 900; }
 .draft-preview__cell.want { border-color: var(--gold); background: rgba(255,200,61,0.16); }
+
+/* Heat line: who's one away / two away, by name, always on while anyone's close. */
+.heat-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 14px 8px; }
+.heat-chip { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14.5px; text-align: center;
+  animation: fadeIn .25s ease; }
+.heat-chip--one { background: var(--gold); color: #3A2A00; font-weight: 800; }
+.heat-chip--two { background: var(--panel); color: var(--text); }
