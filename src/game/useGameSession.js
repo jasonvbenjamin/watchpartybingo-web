@@ -121,9 +121,22 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     .some((w) => (w.user_id || '').toLowerCase() === (uid || '').toLowerCase())
   const oneAway = playing && !iWon && !won && myAway === 1
   const me = players.find((p) => (p.user_id || '').toLowerCase() === (uid || '').toLowerCase())
-  /// The draft window: until your first dab (marked always holds FREE). Mirrors
-  /// the server: set_card only accepts a re-deal while `marked` is empty.
-  const canDraft = !game?.preview && !finished && marked.size <= 1
+  /// The draft window: until your first dab (marked always holds FREE). Once
+  /// you've dabbed the card is sealed for good, latched like iOS hasEverMarked:
+  /// taking back your only dab must NOT reopen it (the server would accept a
+  /// re-deal again once `marked` is empty). Remembered per game across reloads.
+  const [everMarked, setEverMarked] = useState(false)
+  useEffect(() => {
+    if (!game?.id || game.preview) return
+    let sealed = marked.size > 1
+    try {
+      const key = `wpb-sealed-${game.id}`
+      if (sealed) localStorage.setItem(key, '1')
+      else sealed = localStorage.getItem(key) === '1'
+    } catch { /* ignore */ }
+    if (sealed) setEverMarked(true)
+  }, [game?.id, game?.preview, marked])
+  const canDraft = !game?.preview && !finished && !everMarked && marked.size <= 1
 
   function toggleDraft(i, kind) {
     if (!canDraft || !game) return
@@ -429,12 +442,14 @@ export function useGameSession({ initialCode = '', preview = false, autoJoin = f
     setSheet(null)
   }
 
-  /// Hold a square (or right-click it) to undo a dab: iOS LiveGameModel.unmarkSquare.
-  /// The square comes off the board and its local count clears; the full set
-  /// goes to the server on the same chain as every mark. FREE never comes off.
+  /// Hold a square (or right-click it) to take back the last dab: iOS
+  /// LiveGameModel.unmarkSquare. A repeated square drops one count and stays
+  /// marked; a single dab comes off the board and the full set goes to the
+  /// server on the same chain as every mark. FREE never comes off.
   function unmark(i) {
     if (!playing || i === FREE_INDEX || !marked.has(i)) return
     buzz(10)
+    if ((taps[i] || 0) > 1) { setTaps((prev) => ({ ...prev, [i]: prev[i] - 1 })); return }
     const next = new Set(marked)
     next.delete(i)
     setMarked(next)

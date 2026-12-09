@@ -75,11 +75,11 @@ export default function DraftSheet({ tropes, styleId, want, avoid, canDraft, wan
 
   if (!canDraft) {
     return (
-      <div className="deck" role="dialog" aria-modal="true" aria-label="Your card is set">
+      <div className="deck" role="dialog" aria-modal="true" aria-label="Card locked">
         <div className="deck__end">
           <div className="deck__emoji">🔒</div>
-          <h2 className="deck__title">Your card is set</h2>
-          <p className="deck__sub">Picks close at your first dab.</p>
+          <h2 className="deck__title">Card locked</h2>
+          <p className="deck__sub">Your card locked at your first dab. Everyone plays the card they started with.</p>
           <button type="button" className="btn2 btn2--gold btn2--lg" onClick={onClose}>Back to the game</button>
         </div>
       </div>
