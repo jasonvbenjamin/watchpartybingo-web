@@ -31,7 +31,6 @@ export default function PlayersSheet({ players, pattern, uid, myMarked, hostId, 
               onClick={canPeek ? () => onViewPlayer(p) : undefined}
               {...rowMenu(p.user_id, p.name)}>
               <div className="rank">{win >= 0 ? '🏆' : idx + 1}</div>
-              <div className="avatar">{(displayName(p.user_id, p.name) || '?')[0].toUpperCase()}</div>
               <div className="grow">
                 {displayName(p.user_id, p.name)}
                 {key(p.user_id) === key(uid) && <span className="dim"> (you)</span>}

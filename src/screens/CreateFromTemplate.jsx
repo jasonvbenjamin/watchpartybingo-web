@@ -116,7 +116,7 @@ function Setup({ genre, theme }) {
             <input value={watching} onChange={(e) => setWatching(e.target.value.slice(0, 60))} placeholder="What are you watching?" aria-label="What are you watching?" />
           </label>
           <label className="setup-field"><span aria-hidden="true">🎁</span>
-            <input value={prize} onChange={(e) => setPrize(e.target.value.slice(0, 60))} placeholder="Prize? (optional)" aria-label="Prize, optional" />
+            <input value={prize} onChange={(e) => setPrize(e.target.value.slice(0, 60))} placeholder="Winner gets… (optional)" aria-label="Prize, optional" />
           </label>
         </section>
 

@@ -82,7 +82,6 @@ export default function Lobby({ s }) {
           const shown = displayName(p.user_id, p.name)
           return (
             <div className="roster-row" key={p.id || p.user_id} {...rowMenu(p.user_id, p.name)}>
-              <div className="avatar">{(shown || '?')[0].toUpperCase()}</div>
               <div className="grow">{shown}</div>
               {(p.user_id || '').toLowerCase() === hostId && <span className="tag-host">HOST</span>}
               <SafetyButton userId={p.user_id} name={p.name} />

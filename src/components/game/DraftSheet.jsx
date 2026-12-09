@@ -8,7 +8,7 @@ import TropeIcon from '../TropeIcon'
 
 export default function DraftSheet({ tropes, styleId, card = [], want, avoid, canDraft, wantCap, avoidCap, onToggle, onClose }) {
   return (
-    <Sheet onClose={onClose} className="draft-sheet" title={canDraft ? 'Make it yours' : 'Card sealed'}>
+    <Sheet onClose={onClose} className="draft-sheet" title={canDraft ? 'Make it yours' : 'Card locked'}>
       {canDraft ? (
         <>
           <p className="def" style={{ textAlign: 'left' }}>
@@ -32,7 +32,7 @@ export default function DraftSheet({ tropes, styleId, card = [], want, avoid, ca
       ) : (
         <>
           <div className="big-emoji">🔒</div>
-          <p className="def">Your card is sealed. Drafting closes at your first dab.</p>
+          <p className="def">Your card locked at your first dab. Everyone plays the card they started with.</p>
           <button className="btn btn-dark" onClick={onClose}>Back to the game</button>
         </>
       )}
